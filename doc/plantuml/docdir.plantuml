@@ -1,0 +1,424 @@
+@startuml
+
+folder "Working Directory" as WorkingEnv {
+
+file DocName [
+Name
+====
+created once
+----
+creation: auto-generated UUID/GUID
+possible implementaion: $ uuidgen
+]
+
+file WorkingDocObject [
+Working Object
+====
+PlantUML, Ditaa, ...
+]
+
+file WorkingDocItemText [
+Working Item Text
+====
+Markdown, AsciiDoc, ...
+----
+- tables as CSV
+- to access own meta data the string between
+@-signs is passed as filter to <i>xq</i>
+with input <i>meta.xml</i>
+e.g.: "@.max@" will be replaced by "15"
+- to access data of a linked docdir object
+the string between §-signs is transformed
+to a xsl processor command
+e.g.: [§item/alias§](dd:urn:uuid:abc...) gets
+<a href="docdir:///urn:uuid:abc...">
+<dd:value-of xsl:selector="//item[./dd:name/text() = urn:uuid:abc...]/../item/alias"/>
+</a>
+- an empty link text is replaced by an auto generated reference text
+e.g.: [](dd:urn:uuid:abc...) gets
+<a href="docdir:///urn:uuid:abc..."><dd:ref /></a>
+]
+
+file WorkingDocItemMeta [
+Working Item Meta
+====
+YAML, YAML, JOSN, ...
+]
+
+WorkingDocItemMeta -right-> WorkingDocItemText: "input"
+
+file WorkingDocItemRelations [
+Working Item Relations
+====
+YAML, SXML, JSON, ...
+----
+example relations.yaml:
+- dd:urn:uuid:64e13512-...
+]
+
+file WorkingDocItemType [
+Working Type
+====
+SXML, YAML, JSON, ...
+]
+
+file WorkingDocAnnotation [
+Working Annotation
+====
+SXML, YAML, JOSN, ...
+]
+
+}
+
+database DocDir {
+
+folder Fragment as DocFragment {
+
+frame Generated {
+
+file DocFragmentFile [
+Fragment
+====
+serizaled fragment folder with references
+----
+<i>structure
+fragment
+ - include to item
+ - includes to subfragments
+]
+
+file DocAnnotationLinked [
+Linked Annotation
+====
+can also refer to item or annotation
+]
+
+note as N2 
+  Generated files are not part
+  of version control in working
+  DocDir environment.
+end note
+}
+
+file DocObject [
+Object
+====
+any printable file
+e.g. images, code
+includes MIME type
+]
+
+file DocItem [
+Item
+====
+<b>constraints
+- text xor object xor reference
+----
+<b>text (XHTML)
+influenced by RFC 7322 RFC Style Guide
+allowed HTML tags
+<h1> to <h6> for relative headings
+and document title and sub-title
+<a> for navigation links
+<table> for tables
+~<i>, ~<b> for emphasising text
+<ul>, <ol> for list
+<br>, <p> for paragraphs
+<dd:value-of xsl:selector=<xpath> /> as accessor to docdir data
+<dd:ref /> media and referenced type specific generator function for a reference text
+<b>object
+- instructions for a printable object (XHTML)
+- e.g. ~<img type="image/png" src="hash"> for an images
+- object is referenced by its hash
+<b>reference
+- reference to another docdir fragment or subfragments
+<b>relations
+relation type must be present
+<b>name
+name of item and its fragment
+- format: URN (https://www.ietf.org/rfc/rfc3986.txt)
+- example: urn:uuid:64e13512-...
+<b>alias
+- derived from folder name
+- unique at same level
+<b>type
+doc. structure type of fragment
+attributes can be put into an annotation
+possible html structural elements are
+the same as for text.
+e.g. article, section, div
+<b>meta
+- <b>author</b>: persons name or urn
+- <b>date</b>: creation date (only update when main aspects content is changed)
+- <b>shortName</b>: external unique identifier
+project defined values, e.g.:
+- constant definitions
+- tags
+]
+
+DocItem .right.> DocObject : "refers"
+
+
+WorkingDocItemText <--> DocItem : transform
+WorkingDocItemMeta <--> DocItem : transform
+WorkingDocItemRelations <--> DocItem : transform
+WorkingDocItemType <--> DocItem : transform
+
+WorkingDocObject --> DocObject : generate
+WorkingDocObject --> DocItem : generate
+
+file DocAnnotation [
+Annotation
+====
+Ordering of multiple annotation to same
+identifier needs to be defined.
+Possible solutions: date of annotation
+----
+structure:
+- ref
+- text
+- meta
+project defined values, e.g.:
+- review comments
+- export information
+-- date
+-- software version
+-- source URL
+- states (draft, approved)
+- signatures
+- fragment version
+- processing information
+-- date
+-- software version
+-- source URL
+- tags (or part of item meta)
+- renderer parameter
+]
+
+}
+
+rectangle foldername [
+Folder Name
+====
+Folder name used to sort fragments
+and give fragments an alias.
+----
+format: order_alias
+example: 01_intro
+note: first optional underscore
+separates order from alias
+]
+
+}
+
+note as N1
+<b>Goal
+- document editing behaves like code editing
+- reliable link system
+- simple import of referenced information
+- simple export to existing document formats
+
+Data design
+- XML is the default file format
+- element centric XML definition (not attribute)
+
+<b>Formats
+<i>Date
+ISO 8601
+
+<i>URI
+used as links to docdir records
+docdir:///<name>/<record type>?rev=<sha256 hex>:rel=<type>
+query parameter are optional
+
+XML normalization/canonization (c14n) for docdir records:
+- W3C: Canonical XML Version 1.0
+- sort docdir query parameter in alphabetic order
+- avoid pretty formating (do not add newline and indentation)
+
+<b>Alias-Path
+/company/project/document/section/.../section
+
+<b>Alternatives
+- Mentor ReqTracer
+
+<b>Ideas
+- howto map to Zettelkasten
+end note
+
+
+database Doors [
+Doors
+----
+<i>TODO
+- images are referenced by an URL
+
+<i>current export
+- own DXL script
+- format: CSV
+- object text uses HTML
+- links and object are identified by URN
+
+<i>builtin CSV export:
+- no images
+- no text markup
+
+<i>builtin HTML export
+- no attributes for DOORS tables
+- images are scaled
+
+<i>builtin ReqIF 1.0 (XML) export:
+- ReqIF 1.2 is not supported
+
+name = DOORS URN
+alias = short text or absolute number
+]
+
+file TextData [
+TextData
+====
+e.g. code, reports, issues
+----
+identify block and data
+and assign them to fragments
+<b>text
+ - pretty printed text block
+
+<b>meta
+- location of block (file and line number)
+- links
+
+<b>name
+derive from structure (e.g. function name)
+]
+
+file DocFragmentFileFull [
+stand-alone Fragment (fragment.full.xml)
+====
+- one file contains the same information as the directory
+- <b>objects</b> are still referenced
+----
+<i>structure
+fragment
+- item
+- annotations
+- subfragments
+]
+
+file DocFragmentFileFullPrepared [
+Prepared Fragment (fragment.full.prep.xml)
+====
+Common bijective transformations are performed
+to reduce further processing.
+Steps are:
+- add <i>hrefs</i> from <i>text</i> to <i>relations</i>
+- parse and resolve docdir links in <i>relations</i>
+- eval <dd:value-of />
+- de-ref <dd:ref />
+----
+Custom transformations can be performed on this
+data structure
+]
+
+frame "Export Formats for Presentation" as ExportFormats {
+file PDF [
+PDF
+====
+- ConTeXt and LuaTex or
+- SILE Typesetter
+----
+used for review and print
+]
+
+file ASCII [
+ASCII
+====
+used for development
+]
+file HTML5 [
+HTML5
+====
+used fast navigation
+
+features:
+- Follow links
+- Copy fragment URL to clip-board
+]
+
+file RTF [
+RTF
+====
+for QA?
+]
+
+PDF -right[hidden]-> ASCII
+ASCII -right[hidden]-> HTML5
+HTML5 -right[hidden]-> RTF
+
+note as ViewerNote
+<b>Viewer
+Compact path notation
+[/comp./proj./]doc./.../sec./current
+end note
+
+}
+
+database "Content Addressed Storage " as ContentAddressedStorage {
+
+folder Annotations [
+Annotations
+====
+arbitratry file name
+good default is hash name
+]
+
+folder Objects [
+Objects
+====
+file's content hash as file name plus
+mime-type extension
+e.g. an object.png -> abcd1234.png
+- have to be distributed to the renderer
+]
+
+folder CASEntity [
+Entities
+====
+file name equals to hash
+of following entities:
+- fragments
+- items os
+- objects
+]
+
+file CASHead [
+Head
+====
+points to an fragment
+]
+
+CASHead .right.> CASEntity : links
+}
+Objects -right[hidden]-> CASHead
+
+WorkingDocAnnotation <--> DocAnnotation : "transform"
+
+CASHead --> DocFragmentFileFull : "resolve includes"
+DocItem <.. DocFragmentFile : "refers"
+DocAnnotationLinked .left.> DocFragmentFile : "refers"
+DocAnnotation --> DocAnnotationLinked : "generate"
+DocFragmentFileFull <--> DocFragmentFileFullPrepared : "prepare"
+DocFragmentFileFullPrepared -right-> ExportFormats
+
+DocName <-left- DocItem : has
+
+DocFragmentFile <.. CASEntity : links
+DocObject <.. CASEntity : links
+DocItem <.. CASEntity : links
+DocAnnotationLinked <.. Annotations : links
+DocFragmentFileFull .up.> Objects : "refers"
+
+Doors --> DocDir : export
+TextData --> DocDir : export
+
+@enduml

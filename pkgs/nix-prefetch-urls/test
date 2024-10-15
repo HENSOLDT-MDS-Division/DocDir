@@ -1,0 +1,3 @@
+#!/bin/sh -eu
+
+exec ./nix-prefetch-urls < ./test.input.json > ./test.out.json

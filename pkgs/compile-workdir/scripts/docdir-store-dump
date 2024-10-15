@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+function help_() {
+  cat<<EOF
+store-dump <store>
+        Creates a dump (aka fragment.full.xml) of the given docdir store.
+        <store> path to the docdir store
+EOF
+}
+
+# let getopt check and reorder args for easier usage
+OPTIONS=h
+LONGOPTIONS=help
+PARSED=$(getopt --options=$OPTIONS --longoptions=$LONGOPTIONS --name "$0" -- "$@")
+eval set -- "$PARSED"
+
+while true; do
+  case "$1" in
+    -h|--help)
+      help_
+      exit
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      >&2 echo "programming error, not handled option: $1"
+      exit 3
+      ;;
+  esac
+done
+
+DIR="$1"
+
+if [ ! -d "$DIR/entities" ]; then
+  >&2 echo "not a valid docdir store: $DIR"
+  help_
+  exit 1
+fi
+
+ANNOS=$(mktemp)
+echo -n "<tgts>" > "$ANNOS"
+find -L "$DIR/annotations" -type f -printf '<file>%f</file>' | sort >> "$ANNOS"
+echo -n "</tgts>" >> "$ANNOS"
+
+# create lookup xml for annotations
+TGTS=$(mktemp)
+saxonb "$ANNOS" "$DOCDIR_COMPILE_WORKDIR_LIB/annotations.xslt" "+annotations=$DIR/annotations" > "$TGTS"
+
+docdir-include "$DIR/HEAD" \
+| docdir--store-include - "$DIR/entities" "$DIR/annotations" "$TGTS" \
+| docdir-c14n

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -eu
+
+DOORSUSER="$1"
+DOORSPASSWORD="$(<"$2")"
+export MODULES_FILE="$3"
+DOORSDATASERVER="$4"
+export TELELOGIC_LICENSE_FILE="$5"
+
+# test that a XServer is available, otherwise doors will end up in an infinity loop
+xhost >/dev/null
+
+DOWNLOADS=$(mktemp -d)
+(
+  cd "$DOWNLOADS"
+  # silent fixme to avoid pollution of log
+  >&2 WINEDEBUG=fixme-all wine-doors -d "$DOORSDATASERVER" -b "$DXL" -u "$DOORSUSER" -P "$DOORSPASSWORD" -W
+)
+
+if [ -s "$DOWNLOADS/error.log" ]; then
+  >&2 cat "$DOWNLOADS/error.log"
+  exit 1
+fi
+
+JSON_TMP=$(mktemp)
+for file in "$DOWNLOADS"/*.[om].json; do
+  jq -f "$FILTER" "$file" >> "$JSON_TMP"
+done
+
+jq -s 'deepMerge' "$JSON_TMP" \
+  | tree2dir
+cp "$MODULES_FILE" mods.csv
+
+rm -rf "$DOWNLOADS" "$JSON_TMP"

@@ -1,0 +1,11 @@
+{
+  "name": "json2ics",
+  "version": "0.0.1",
+  "private": true,
+  "bin": {
+    "json2ics": "./json2ics.js"
+  },
+  "dependencies": {
+    "ics": "2.26.2"
+  }
+}

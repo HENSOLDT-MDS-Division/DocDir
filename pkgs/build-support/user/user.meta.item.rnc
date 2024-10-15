@@ -1,0 +1,13 @@
+namespace u = "http://docdir.esg-gmbh.de/user"
+
+item.meta.content &= user
+
+user =
+  empty
+
+user |=
+  element u:givenname {text}
+& element u:surname {text}
+& element u:office {text}
+& element u:department {text}
+& element u:company {text}

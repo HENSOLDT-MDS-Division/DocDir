@@ -1,0 +1,1 @@
+<figcaption>Wide Img</figcaption>

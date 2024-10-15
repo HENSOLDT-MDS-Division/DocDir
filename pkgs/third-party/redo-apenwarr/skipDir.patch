@@ -1,0 +1,59 @@
+diff --git a/minimal/do b/minimal/do
+index 557c433..0e63fc2 100755
+--- a/minimal/do
++++ b/minimal/do
+@@ -255,7 +255,7 @@ _find_dofiles_pwd()
+ 	while :; do
+ 		dofile=default.${dofile#default.*.}
+ 		echo "$dodir$dofile"
+-		[ -e "$dodir$dofile" ] && return 0
++		[ -f "$dodir$dofile" ] && return 0
+ 		[ "$dofile" = default.do ] && break
+ 	done
+ 	return 1
+@@ -271,14 +271,14 @@ _find_dofiles()
+ 	_debug "find_dofile: '$PWD' '$target'"
+ 	dofile="$target.do"
+ 	echo "$dofile"
+-	[ -e "$dofile" ] && return 0
++	[ -f "$dofile" ] && return 0
+ 
+ 	# Try default.*.do files, walking up the tree
+ 	_dirsplit "$dofile"
+ 	dodir=$_dirsplit_dir
+ 	dofile=$_dirsplit_base
+ 	[ -n "$dodir" ] && dodir=${dodir%/}/
+-	[ -e "$dodir$dofile" ] && return 0
++	[ -f "$dodir$dofile" ] && return 0
+ 	for i in $(_seq 100); do
+ 		[ -n "$dodir" ] && dodir=${dodir%/}/
+ 		#echo "_find_dofiles: '$dodir' '$dofile'" >&2
+diff --git a/redo/paths.py b/redo/paths.py
+index 17c852d..f7481c9 100644
+--- a/redo/paths.py
++++ b/redo/paths.py
+@@ -43,7 +43,7 @@ def find_do_file(f):
+     for dodir, dofile, basedir, basename, ext in possible_do_files(f.name):
+         dopath = os.path.join(dodir, dofile)
+         debug2('%s: %s:%s ?\n' % (f.name, dodir, dofile))
+-        if os.path.exists(dopath):
++        if os.path.isfile(dopath):
+             f.add_dep('m', dopath)
+             return dodir, dofile, basedir, basename, ext
+         else:
+diff --git a/t/560-skip-dir/all.do b/t/560-skip-dir/all.do
+new file mode 100644
+index 0000000..455c520
+--- /dev/null
++++ b/t/560-skip-dir/all.do
+@@ -0,0 +1,3 @@
++# If redo tries to execute the directory "dir.do", the test will fail because directories cannot be executed.
++# The test passes, if redo instead executes "default.do", which is a file.
++redo-ifchange dir
+\ No newline at end of file
+diff --git a/t/560-skip-dir/default.do b/t/560-skip-dir/default.do
+new file mode 100644
+index 0000000..e69de29
+diff --git a/t/560-skip-dir/dir.do/empty b/t/560-skip-dir/dir.do/empty
+new file mode 100644
+index 0000000..e69de29

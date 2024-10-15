@@ -1,0 +1,86 @@
+@startuml
+start
+fork
+  fork
+    :JSON (evalArgs.doors)]
+    :docdir-import-doors;
+  fork again
+    :JSON (evalArgs.jira)]
+    :docdir-import-jira;
+  fork again
+    :JSON (evalArgs.extObjs)]
+    :process-ext-objs;
+  fork again
+    :Text]
+    :docdir-import-files;
+  fork again
+    :docdir-lib (wrap-workdir);
+endfork
+:Working Directory (workdir)]
+partition DocDir {
+  :docdir-store (store);
+  :CAS (store)]
+  :docdir-env (mergedStore);
+  :CAS (store)]
+  :docdir-store (full);
+  :XML (full)]
+  note left
+    - DocDir structural data consistency checks
+  end note
+}
+:docdir-transform-full (prep1);
+note left
+  changes content of fragments:
+  - auto link to shortName
+  - copy text links into relations
+  - add inverse relations
+  - add bibliography meta data from kdm
+end note
+:XML (prep1)]
+:docdir-transform-full (prep2);
+note left
+  - parse URL
+  - add URI for all DD records
+  - check links and generate default label
+  - generate auto glossary
+end note
+:XML (prep2)]
+note right
+  used by: DDLinks, ics, sprints, todos, ext-links, wpsp, glossary
+end note
+:docdir-transform-full (prep3);
+note left
+  - content data consistency checks
+  - add check report as drive by annotation
+end note
+:XML (prep3)]
+note right
+  used by: lgAnnttns
+end note
+:docdir-transform-full (prep4);
+note left
+  - add DocDir index
+  - make label
+  - generate related docs list
+  - generate definition list
+  - generate abbreviation table
+  - generate glossary
+end note
+:XML (prep4)]
+note right
+  used by: gexf
+end note
+partition Rendered {
+  fork
+    :docdir-export-html (html);
+    :HTML (html)]
+  fork again
+    :docdir-export-pdf (pdf);
+    :PDF (pdf)]
+  fork again
+    :docdir-export-simple/list (list);
+    :XLSX (xlsx)]
+  endfork
+}
+end
+@enduml

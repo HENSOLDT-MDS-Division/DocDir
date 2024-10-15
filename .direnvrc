@@ -1,0 +1,27 @@
+# This file is not automatically sourced by direnv.
+# Please use following .envrc tempalte:
+#     source_env ../.direnvrc
+#     use nix
+
+set -e
+
+use_nix() {
+  [[ -v IN_NIX_SHELL ]] && exit 0
+
+  # not perfect but a good default
+  watch_file *.nix
+
+  local git_root
+  git_root=$(git rev-parse --show-toplevel)
+
+  local subfolder
+  subfolder=$(realpath --relative-to="$git_root" .)
+
+  local default_nix_attr_path=${subfolder//\//.}
+  source <(nix print-dev-env $git_root#$default_nix_attr_path$1)
+
+  # some prompt systems use this variable
+  export VIRTUAL_ENV="$default_nix_attr_path"
+}
+
+# filetype=bash

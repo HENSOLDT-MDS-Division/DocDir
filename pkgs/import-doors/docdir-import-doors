@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+META_ATTR="[]"
+if [ -e "${1:-}" ]
+then
+  META_ATTR=$(cat "$1")
+fi
+
+function gather {
+  jq -s -f "${FILTER2:-doorsModule.jq}" $1/M*.json
+  find "$1" -name 'O*.json' -exec jq -s --argjson metaAttr "$META_ATTR" -f "${FILTER1:-doors.jq}" {} +
+}
+
+mkdir build
+cd build
+
+gather .. \
+  | jq -s add \
+  | tree2dir
+
+cp "${LIB:-./lib}"/* .
+
+rtf2dd() {
+  set -euo pipefail
+  local DIR=$(dirname "$1")
+  local TYPE="${1##*.}"
+  local DEST_TXT="$DIR/text.md"
+  local DEST_REF="$DIR/reference.txt"
+  local DEST_TYP="$DIR/type.txt"
+
+  if [ -e "$DEST_REF" ]; then
+    >&2 echo "Reference already exists, object_text is defined: $DEST_REF"
+  fi
+  local TMP
+  TMP=$(doors-unrtf --nopict -t "$TYPE" --quiet "$1")
+  if [[ "$TMP" =~ ^"IMG ".+ ]]; then # dd:urn:uuid:d8cd234f-ffa4-4bbe-a0ef-9cb35d2f97f7?rel=implement
+    echo -n "$TMP" | jq -r -R '
+        @sha256
+        as $hash
+      | split(" ")
+      | "dd:urn:hash:sha256:\($hash)?extObj=\(.[1] | @uri)"' > "$DEST_REF"
+  elif [[ "$TMP" =~ ^"REF ".+ ]]; then # dd:urn:uuid:d22a0939-6eee-4c32-aa08-286c2eb8a4f1?rel=implement
+    echo -n "${TMP:4}"> "$DEST_REF"
+  elif [[ "$TMP" =~ ^"FIG ".+ ]]; then # dd:urn:uuid:6418c544-6d23-42be-b3cb-4ddf1563b5b7?rel=implement
+    echo -n "<figcaption>${TMP:4}</figcaption>" > "$DEST_TXT"
+    echo -n "figure" > "$DEST_TYP"
+  elif [[ "$TMP" =~ ^"TBL ".+ ]]; then # dd:urn:uuid:7c32bff1-dcc4-4877-8719-1c7a14b2d892?rel=implement
+    echo -n "$TMP" | jq -r -R '
+        @sha256
+        as $hash
+      | split(" ")
+      | ( [ "extObj=\(.[1] | @uri)"
+          , "mime-type=\("text/csv" | @uri)"
+          , ( select(has(2))
+            | "class=\( .[2] | @uri)" ) ]
+        | join("&"))
+        as $query
+      | "dd:urn:hash:sha256:\($hash)?\($query)"' > "$DEST_REF"
+  else
+    local BASE=$(basename "$1")
+    if [ "${BASE%.*}" = "object_heading" ]; then
+      # TODO: HACK to put the heading into an html h1 block, recognized by docdir as heading.
+      # This will be passed through txt, md and html.
+      # Cleaner approch would destinguish between
+      # - HTML: <h1>foobar</h1>
+      # - Markdown: # foobar
+      # - Plain: ??? (is plain raw or how do we markup a heading in plain?)
+      echo -n "<h1>" >> "$DEST_TXT"
+    fi
+    echo -n "$TMP" >> "$DEST_TXT"
+    if [ "${BASE%.*}" = "object_heading" ]; then
+      echo -n "</h1>" >> "$DEST_TXT"
+    fi
+  fi
+}
+export -f rtf2dd
+
+find . -type f -name 'object_heading.*' | parallel rtf2dd
+find . -type f -name 'object_text.*' | parallel rtf2dd

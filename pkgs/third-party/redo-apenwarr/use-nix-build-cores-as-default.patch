@@ -1,0 +1,24 @@
+From 04da79d029073a9f9cfcef2229c2f39e6ba57e7a Mon Sep 17 00:00:00 2001
+Date: Tue, 30 Mar 2021 14:49:39 +0200
+Subject: [PATCH] Use NIX_BUILD_CORES as default
+
+---
+ redo/cmd_redo.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/redo/cmd_redo.py b/redo/cmd_redo.py
+index 3d37502..dd243d9 100644
+--- a/redo/cmd_redo.py
++++ b/redo/cmd_redo.py
+@@ -76,7 +76,7 @@ def main():
+         state.init(targets)
+         if env.is_toplevel and not targets:
+             targets = ['all']
+-        j = atoi(opt.jobs)
++        j = atoi(opt.jobs if opt.jobs or not env.is_toplevel else os.getenv('NIX_BUILD_CORES'))
+         if env.is_toplevel and (env.v.LOG or j > 1):
+             builder.close_stdin()
+         if env.is_toplevel and env.v.LOG:
+-- 
+2.29.3
+

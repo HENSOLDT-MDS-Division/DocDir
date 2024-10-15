@@ -1,0 +1,7 @@
+<pre><code></code></pre><pre><code><a data-dd-auto-label="true" href="docdir:///urn:no/fragment" />
+<a data-dd-auto-label="true" href="docdir:///urn:end/fragment" /> x
+</code></pre><pre><code> <a data-dd-auto-label="true" href="docdir:///urn:begin/fragment" />
+ <a data-dd-auto-label="true" href="docdir:///urn:begin-end/fragment" /> x
+</code></pre><pre><code> urn:no-dd
+ <a data-dd-auto-label="true" href="docdir:///urn:one/fragment" /> <a data-dd-auto-label="true" href="docdir:///urn:two/fragment" />
+</code></pre><pre><code></code></pre>

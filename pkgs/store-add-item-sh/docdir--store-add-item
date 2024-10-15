@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+add() {
+  sha256sum "$@" | while read -r sha_src; do
+    local src="${sha_src:66}"
+    local dir='entities'
+    local file="${sha_src:0:64}"
+    case "${src##*/}" in
+      'annotation.xml')
+        dir='annotations'
+        ;;
+      'object')
+        dir='objects'
+        [[ "$(file --mime-type --dereference --brief "$src")" =~ [a-z]+/([a-z]+) ]]
+        file+=".${BASH_REMATCH[1]}"
+        ;;
+    esac
+    # skip without complaining, if file exists
+    (ln "$src" "$DOCDIR_STORE_PATH/$dir/$file" || [ -f "$DOCDIR_STORE_PATH/$dir/$file"]) 2> /dev/null
+    echo "$dir/$file"
+  done
+}
+export -f add
+
+DOCDIR_STORE_PATH=$(realpath "${DOCDIR_STORE_PATH:-.}")
+
+parallel -N50 add ::: "$@"

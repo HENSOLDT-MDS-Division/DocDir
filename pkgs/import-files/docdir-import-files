@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -eu
+
+if [ $# -lt 1 ]; then
+  >&2 cat <<EOF
+usage: $0 <file> [<recursion rel path>]
+
+This script creates DocDir WorkDir Subfragments in the current working
+directory for the given file. If the given file is a directory, it will
+recursively call itself on the children.
+
+For the root file NO WorkDir will be generated. A file is considered the root
+file, if the <recursion rel path> is empty.
+
+The generated names are seeded by the current directory name. To produce unique
+names make sure, that the root node has a "name.txt" file with a unique id.
+This script will fail, if this file does not exist.
+
+<file>        A file/directory, to transform into a DocDir fragment.
+<recursion rel path>  INTERNAL! Recursion path memory.
+EOF
+  exit 1
+fi
+
+SCRIPT=$(realpath "$0")
+FILE=$(realpath "$1")
+# empty REL_PATH means we are at the root node
+REL_PATH="${2:-}"
+
+DIRNAME="$(<name.txt)"
+DIR="."
+if [ -n "$REL_PATH" ]; then
+  DIR="$(basename "$FILE")"
+fi
+
+NAME_KEY='dd:name: *'
+URN_RE='(urn:[^ ?/]+)'
+
+gen-name() {
+  echo -n "$DIRNAME$DIR" \
+    | sha256sum \
+    | { read -rN64 HASH; echo -n "urn:hash:sha256:$HASH"; }
+}
+
+name() {
+  if [ -f "$FILE" ]; then
+    read -r HEAD <"$FILE" || true
+    if [[ "$HEAD" =~ $NAME_KEY$URN_RE ]]; then
+      echo -n "${BASH_REMATCH[1]}"
+    else
+      gen-name
+    fi
+  else
+    gen-name
+  fi
+}
+
+text() {
+  if [ -f "$FILE" ]; then
+    PATH_TEXT=${REL_PATH:2}
+    echo -n "<p><code>$PATH_TEXT${PATH_TEXT:+/}$DIR</code></p>"
+    grep --line-number --before-context=2 --after-context=4 dd:urn: "$FILE" \
+      | lua "${GREP2DD_LUA:-./grep2dd.lua}"
+  else
+    echo -n "<h1>$DIR</h1>"
+  fi
+}
+
+mkdir -p "$DIR"
+cd "$DIR"
+
+if [ -n "$REL_PATH" ]; then
+  name > name.txt
+  # avoid auto alias detection, that splits on "_" and keep original tree
+  echo -n "$DIR" >"alias.txt"
+  text > text.txt
+fi
+
+if [ -d "$FILE" ]; then
+  REL_PATH="$REL_PATH${REL_PATH:+/}$DIR"
+  find "$FILE" -mindepth 1 -maxdepth 1 \
+    -not -path "*/\.*" \
+    -exec "$SCRIPT" {} "$REL_PATH" \;
+fi

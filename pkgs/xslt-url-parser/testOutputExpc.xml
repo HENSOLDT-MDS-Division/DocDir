@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><cases>
+  <raw>http</raw>
+  <raw>http://</raw><url><schema>http</schema><authority/><domain/><port/><query/><fragment/></url>
+  <raw>http://abc</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><query/><fragment/></url>
+  <raw>http://abc:8080</raw><url><schema>http</schema><authority>abc:8080</authority><domain>abc</domain><port>8080</port><query/><fragment/></url>
+  <raw>http://abc:8080/path1</raw><url><schema>http</schema><authority>abc:8080</authority><domain>abc</domain><port>8080</port><path>path1</path><query/><fragment/></url>
+  <raw>http://abc/path1</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><path>path1</path><query/><fragment/></url>
+  <raw>http://abc/path1/path2</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><path>path1</path><path>path2</path><query/><fragment/></url>
+  <raw>http://abc/path1/path2/path3</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><path>path1</path><path>path2</path><path>path3</path><query/><fragment/></url>
+  <raw>http://abc/path1/path2/path3?rel=def</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><path>path1</path><path>path2</path><path>path3</path><query><rel>def</rel></query><fragment/></url>
+  <raw>http://abc/path1/path2/path3?rel=def&amp;rev=xyz</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><path>path1</path><path>path2</path><path>path3</path><query><rel>def</rel><rev>xyz</rev></query><fragment/></url>
+  <raw>http://abc/path1/path2/path3?rel=def&amp;rev=xyz#anker</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><path>path1</path><path>path2</path><path>path3</path><query><rel>def</rel><rev>xyz</rev></query><fragment>anker</fragment></url>
+  <raw>http://abc?rel=def&amp;rev=xyz#anker</raw><url><schema>http</schema><authority>abc</authority><domain>abc</domain><port/><query><rel>def</rel><rev>xyz</rev></query><fragment>anker</fragment></url>
+  <raw>docdir:///urn:uuid:8888aa90-51ea-4014-95c2-1bc43b9196a0/fragment?rel=partOf</raw><url><schema>docdir</schema><authority/><domain/><port/><path>urn:uuid:8888aa90-51ea-4014-95c2-1bc43b9196a0</path><path>fragment</path><query><rel>partOf</rel></query><fragment/></url>
+  <raw>http://abc:8080/path1/path2/path3?rel=def&amp;rev=xyz&amp;rev=zzz&amp;view=view1%2Cview2#anker</raw><url><schema>http</schema><authority>abc:8080</authority><domain>abc</domain><port>8080</port><path>path1</path><path>path2</path><path>path3</path><query><rel>def</rel><rev>xyz</rev><rev>zzz</rev><view>view1</view><view>view2</view></query><fragment>anker</fragment></url>
+</cases>

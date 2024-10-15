@@ -1,0 +1,17 @@
+namespace d = "http://docdir.esg-gmbh.de"
+namespace bib = "http://docdir.esg-gmbh.de/bibliography"
+
+item.relation |=
+  element d:relation
+  { attribute ddsrc {
+      string "relations"  # item/relations
+    | string "reference"  # item/reference
+    | string "text"       # item/text
+    | string "prep1"      # generated
+    }
+  , attribute ddlnklabel {text} ?
+  , xsd:string { pattern = "docdir:///urn:.*/(item|fragment|subfragments)(\?.*)?" }
+  }
+
+bib.attrs.common |=
+  attribute ddsrc { string "auto-bib" }

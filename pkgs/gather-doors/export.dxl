@@ -1,0 +1,597 @@
+/******************************************************************************
+The following lines describes the options to handle this DXL-Skript.
+
+Way to export it in DOORS:
+1. Start Doors Client.
+2. Go to current Project folder.
+3. Set MODULES_FILE
+3. Open Tools -> Edit DXL->Load the DXL Skript and start with RUN
+
+Way to export it in cmd:
+1. Start cmd.
+2. Go to current Project folder.
+3. Set MODULES_FILE
+4. Run: "doors.exe" -b "<dxl script path>" -u "<user>" -P "<password>"
+******************************************************************************/
+
+noError()
+
+/******************************************************************************
+Constants
+******************************************************************************/
+pragma runLim, 0
+
+DB dbMain          = null        //DialogBox
+DBE dbeFileName    = null        //DialogBox Pop-up window
+
+
+string outputFileObj             //buffer for outgoing file
+string outputFileMod
+
+Module m
+Object o
+
+stFail = write("error.log", CP_UTF8)
+
+void log(string severity, string id, string msg) {
+  if (severity == "ERROR") {
+    stFail << "" dxlHere() "\n" id ": " msg
+  }
+  print "" dxlHere() "\n" severity " ("id"): " msg
+}
+void logLastError(string severity, string id)
+{
+  string catchMsg = lastError();
+  if (!null catchMsg)
+  {
+    log(severity, id, catchMsg)
+  }
+  noError();
+}
+void logLastError(string id) {
+  logLastError("ERROR", id)
+}
+void logLastError() {
+  logLastError("-")
+}
+
+string escapeJsonChar(char input)
+{
+  if(input == '"')
+  {
+    return "\\\""
+  }
+  else if(input == charOf(9))
+  {
+    return "\\t"
+  }
+  else if(input == charOf(10))
+  {
+    return "\\n"
+  }
+  else if(input == charOf(13))
+  {
+    return "\\r"
+  }
+  else if(input == '\\')
+  {
+    return "\\\\"
+  }
+  else
+  {
+    return input""
+  }
+}
+
+void escapeJsonString(Stream o, string input)
+{
+  int i
+  for (i = 0; i < length(input) ; i++)
+  {
+    o << escapeJsonChar(input[i])
+  }
+}
+
+/******************************************************************************
+Transform Doors Data to .json String (Escape and set quotes)
+******************************************************************************/
+void toJson(Stream o, string input)
+{
+  if(!null input)
+  {
+    o << "\""
+    escapeJsonString(o, input)
+    o << "\""
+  }
+  else
+  {
+    o << "null"
+  }
+}
+
+/******************************************************************************
+Transform Enum Data into json Format
+******************************************************************************/
+void splitStr2JsonArray(Stream o, string input, char sep)
+{
+  if(null input)
+  {
+    o << "[]"
+  }
+  else
+  {
+    o << "[\""
+    int i
+    for (i = 0; i < length(input) ; i++)
+    {
+      if(input[i] == sep)
+      {
+        o << "\",\""
+      }
+      else
+      {
+        o << escapeJsonChar(input[i])
+      }
+    }
+    o << "\"]"
+  }
+}
+
+string getISODate(string objAttr)
+{
+  if(!null objAttr)
+  {
+    Date d = objAttr
+    return stringOf(d, "yyyy-MM-dd")
+  } else {
+    return objAttr
+  }
+}
+
+int skipListLength(Skip s) {
+  int ret = 0
+  for x in s do
+  {
+    ret++
+  }
+  return ret
+}
+
+/******************************************************************************
+get all module attributes of module
+******************************************************************************/
+Skip getAttrsMod()
+{
+  AttrDef ad    = null
+  skipAttrsMod  = createString
+
+  for ad in m do
+  {
+    if (ad.module and ! ad.dxl)
+    {
+      put(skipAttrsMod, ad.name, ad.name)
+    }
+    logLastError();
+  }
+
+  put(skipAttrsMod, "Modul URL", "Modul URL")
+
+  return skipAttrsMod
+}
+
+/******************************************************************************
+get all object attributes of module
+******************************************************************************/
+Skip getAttrsObj()
+{
+  AttrDef ad = null
+  skipAttrsObj  = createString
+
+  for ad in m do
+  {
+    if (ad.object and ! ad.dxl)
+    {
+      if (canRead(m, ad.name)) {
+        put(skipAttrsObj, ad.name, ad.name)
+      } else {
+        // report error but do not try to read this attribute on every object
+        // attributes that can be read are still processed to find later errors
+        log("ERROR", "Module " uniqueID(m), "no access to read attribute '" ad.name "'\n")
+      }
+    }
+    logLastError();
+  }
+
+  put(skipAttrsObj, "Object URL", "Object URL")
+  put(skipAttrsObj, "Object URL of Out-Links", "Object URL of Out-Links")
+  put(skipAttrsObj, "Object Level", "Object Level")
+  put(skipAttrsObj, "Object Number", "Object Number")
+  put(skipAttrsObj, "Object Identifier", "Object Identifier")
+  put(skipAttrsObj, "Object External Out-Links", "Object External Out-Links")
+
+  logLastError();
+  return skipAttrsObj
+}
+
+void doExport(string &name)
+{
+  print "exporting module: " name "\n"
+  string File      = currentDirectory
+
+  outputFileObj    = name".o.json"           //get outgoing file (name)
+  stObj            = write(outputFileObj, CP_UTF8)   //stream for file writing
+
+  outputFileMod    = name".m.json"           //get outgoing file (name)
+  stMod            = write(outputFileMod, CP_UTF8)   //stream for file writing
+  string ad        = null
+  int indexObj     = 0
+  int indexMod     = 0
+  int indexattrObj = 0
+  int indexattrMod = 0
+
+  stObj << "["
+  stMod << "["
+
+  print "- objects\n"
+  /**********************************
+  get header of attributes of objects
+  **********************************/
+  skipAttrsObj = getAttrsObj()
+  const int numberAttrObj = skipListLength(skipAttrsObj)
+
+  stObj << "["
+  for ad in skipAttrsObj do
+  {
+    toJson(stObj, ad)
+    indexObj++
+
+    if (indexObj<numberAttrObj)
+    {
+      stObj << ","
+    }
+  }
+  stObj << "]"
+  logLastError();
+
+  /************************************************
+  get string header values of attributes of objects
+  ************************************************/
+  for o in m do
+  {
+    indexattrObj=0
+
+    stObj << "\n,["
+
+    for ad in skipAttrsObj do
+    {
+
+      if(ad == "Object URL of Out-Links")
+      {
+        Link l
+        Object othero
+        string linkModName = "*"
+
+        int amountLinks=0
+
+        stObj << "["
+
+        for l in all(o->linkModName) do
+        {
+          otherVersion = targetVersion l          //returns the document version information for the target module of the specified link
+          otherMod     = module(otherVersion)     //returns the module of otherVersion and furthermore of the target module
+          logLastError("" identifier(o) " | " ad);
+
+          if (null otherMod || isDeleted otherMod) continue
+          othero = target l
+          if (null othero)
+          {
+            load(otherVersion,false)
+            logLastError("WARN", "" identifier(o) " | " ad);
+          }
+          othero = target l
+          if (null othero) continue
+          if (isDeleted othero) continue
+
+          amountLinks++
+          if(amountLinks > 1)
+          {
+            stObj << ","
+          }
+          toJson(stObj, getURL(othero))
+          logLastError("" identifier(o) " | " ad);
+        }
+        stObj << "]"
+
+      }
+
+      else if(ad == "Object External Out-Links")
+      {
+        ExternalLink el
+        int n = 0
+        stObj << '['
+        for el in o->"" do
+        {
+          n++
+          if(n > 1)
+          {
+            stObj << ','
+          }
+          stObj << '['
+          toJson(stObj, description(el))
+          stObj << ','
+          toJson(stObj, body(el))
+          stObj << ']'
+          logLastError("" identifier(o) " | " ad);
+        }
+        stObj << ']'
+      }
+
+      else if(ad == "Object URL")
+      {
+        toJson(stObj, getURL(o))
+      }
+
+      else if(ad == "Object Level")
+      {
+        stObj << level(o) ""
+      }
+
+      else if(ad == "Object Number")
+      {
+        toJson(stObj, number(o))
+      }
+
+      else if(ad == "Object Identifier")
+      {
+        toJson(stObj, identifier(o))
+      }
+
+      else
+      {
+        AttrDef add = null
+        AttrType at = null
+
+        add = find(m, ad)
+        at  = add.type
+
+
+        if(stringOf(at.type) == "Integer")
+        {
+           if(!null o.ad"")
+           {
+             stObj << o.ad""
+           }
+           else
+           {
+             stObj << "null"
+           }
+        }
+
+        else if (stringOf(at.type) == "Enumeration")
+        {
+           splitStr2JsonArray(stObj, o.ad"", charOf(10))
+        }
+
+
+        else if((stringOf(at.type) == "Text") || (stringOf(at.type) == "String"))
+        {
+          toJson(stObj, richText(o.ad))
+        }
+
+        else if(stringOf(at.type) == "Date")
+        {
+          toJson(stObj, getISODate(o.ad""))
+        }
+
+        else
+        {
+          stObj << "{\"error\": \"Failed to load data.\"}"
+        }
+      }
+
+      indexattrObj++
+
+      if (indexattrObj < numberAttrObj)
+      {
+        stObj << ","
+      }
+
+      logLastError("" identifier(o) " | " ad);
+    }
+    stObj << "]"
+    logLastError(identifier(o));
+  }
+  logLastError();
+
+
+  print "- module\n"
+ /**********************************
+  get header of attributes of module
+  *********************************/
+  skipAttrsMod  = getAttrsMod()
+  const int numberAttrMod = skipListLength(skipAttrsMod)
+
+  stMod << "["
+
+  for ad in skipAttrsMod do
+  {
+    toJson(stMod, ad)
+    indexMod++
+
+    if (indexMod<numberAttrMod)
+    {
+      stMod << ","
+    }
+  }
+
+   stMod << "]"
+
+  /*******************************************************
+  get Attributes of list of header of attributes of module
+  *******************************************************/
+  stMod << "\n,["
+
+  for ad in skipAttrsMod do
+  {
+    indexattrMod++
+
+    if(ad == "Modul URL")
+    {
+      toJson(stMod, getURL(m))
+    }
+
+    else
+    {
+    AttrDef add = null
+    AttrType at = null
+
+    add = find(m, ad)
+    at  = add.type
+
+
+      if(stringOf(at.type) == "Date")
+      {
+        toJson(stMod, getISODate(m.ad""))
+      }
+
+      else if(stringOf(at.type) == "Integer")
+      {
+        if(!null m.ad"")
+        {
+          stMod << m.ad""
+        }
+        else
+        {
+          stMod << "null"
+        }
+      }
+
+      else if (stringOf(at.type) == "Enumeration")
+      {
+        splitStr2JsonArray(stMod, m.ad"", charOf(10))
+      }
+
+
+      else if(stringOf(at.type) == "Text")
+      {
+        string modrt = richText(m.ad)
+        toJson(stMod, modrt)
+      }
+
+      else if(stringOf(at.type) == "String")
+      {
+        string modus = unicodeString(m.ad)
+        toJson(stMod, modus)
+      }
+
+      else
+      {
+        stMod << "{\"error\": \"Failed to load data.\"}"
+      }
+    }
+
+    if (indexattrMod < numberAttrMod)
+    {
+      stMod << ","
+    }
+
+    logLastError("Module " name);
+  }
+  stMod << "]"
+
+  stObj << "]"
+  stMod << "]"
+  close(stObj)
+  close(stMod)
+  logLastError();
+}
+
+/* Vairant D https://stackoverflow.com/questions/1043604/string-split-in-dxl */
+Skip splitString(string str, string pattern) {
+  Skip result = create;
+  int i = 0; // index for searching in str
+  int j = 0; // index counter for result array
+  bool found = true;
+
+  while (found) {
+    // find pattern
+    int pos = 0;
+    int len = 0;
+    found = findPlainText(str[i:], pattern, pos, len, true);
+    if (found) {
+      // insert into result
+      put(result, j++, str[i:i+pos-1]);
+      i += pos + len;
+    }
+  }
+  // append the rest after last found pattern
+  put(result, j, str[i:]);
+  return result;
+}
+
+void main()
+{
+  string line
+  string modId
+  string modProj
+
+  Item itemRef
+
+  filename = getenv("MODULES_FILE")
+  if (!canOpenFile(filename, false))
+  {
+    stFail = write("error.log", CP_UTF8)
+    stFail << "failed to open modules input file: " filename "\n"
+    close(stFail)
+    exit_
+  }
+  print "Modules file: " filename "\n"
+  Stream input = read filename
+
+  while (true)
+  {
+    input >> line
+    Skip skipLine = splitString(line, ",")
+
+    modId = ""
+    modProj = ""
+    find(skipLine, 0, modId)
+    find(skipLine, 1, modProj)
+    if (length(modId) > 0 && length(modProj) > 0)
+    {
+      current = project modProj
+      logLastError();
+
+      for itemRef in current Project do
+      {
+        if (modId == uniqueID(itemRef))
+        {
+          m = read(fullName(itemRef), false, true /* load standard view */)
+          /* read is alreay set to load default standard view but for unknown reason
+             we have to set it additionally */
+          load view "Standard view"
+          doExport(modId)
+          close(m)
+          logLastError();
+        }
+      }
+    }
+    delete(skipLine)
+
+    if (end of input) break
+  }
+
+  close input
+}
+
+// Date start = today
+main()
+// print "execution time: " ((intOf today) - (intOf start)) "s\n"
+
+
+// error handling
+logLastError();
+close(stFail)
+
+// dev: remove next line to keep DOORS open
+exit_

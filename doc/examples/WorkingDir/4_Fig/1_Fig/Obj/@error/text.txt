@@ -1,0 +1,2 @@
+<pre><code>An example log text.
+With a second line.</code></pre>

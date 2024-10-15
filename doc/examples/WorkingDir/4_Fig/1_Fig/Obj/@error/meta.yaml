@@ -1,0 +1,3 @@
+"@xmlns:log": "http://docdir.esg-gmbh.de/annotation/log"
+log:severity: err
+log:facility: user

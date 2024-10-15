@@ -1,0 +1,8 @@
+{
+  "from": "markdown_strict+strikeout+definition_lists+table_captions+pipe_tables+backtick_code_blocks+fenced_code_attributes+footnotes+multiline_tables+grid_tables+intraword_underscores+markdown_in_html_blocks+yaml_metadata_block+implicit_figures+fancy_lists",
+  "to": "context",
+  "filters": [ "docdir-context.lua" ],
+  "standalone": true,
+  "template": "docdir.context",
+  "pdf-engine-opt": "--path=$TEXINPUTS"
+}

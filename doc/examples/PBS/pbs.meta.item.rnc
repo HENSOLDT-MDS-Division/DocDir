@@ -1,0 +1,16 @@
+namespace pbs = "http://docdir.esg-gmbh.de/pbs"
+
+item.meta.content &= pbs
+
+pbs = empty
+
+pbs |=
+  element pbs:type { "artifact" }
+& pbs.status
+
+pbs |=
+  element pbs:type { "configuration-item" }
+& pbs.status
+
+pbs.status =
+  element pbs:status { "draft" | "released" }

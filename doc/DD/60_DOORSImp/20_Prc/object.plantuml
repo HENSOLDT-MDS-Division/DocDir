@@ -1,0 +1,20 @@
+@startuml
+
+rectangle DXL
+file JSON as JSON1
+rectangle jq
+file JSON as JSON2
+rectangle t2d
+rectangle unrtf
+database DOORS
+database DocDir
+
+DOORS -> DXL
+DXL -> JSON1
+JSON1 -> jq
+jq -> JSON2
+JSON2 -> t2d
+t2d -> unrtf
+unrtf -> DocDir
+
+@enduml

@@ -1,0 +1,16 @@
+{
+  "name": "csf2x",
+  "version": "1.0.0",
+  "description": "Converter for Common Spreadsheet Format to arbitrary spreadsheet formats",
+  "bin": {
+    "csf2x": "./csf2x.js",
+    "xlsx2csf": "./xlsx2csf.js"
+  },
+  "scripts": { "test": "./test" },
+  "author": "",
+  "license": "ISC",
+  "dependencies":
+  { "xlsx": "~0.16.7"
+  , "commander": "~2.17.1"
+  }
+}

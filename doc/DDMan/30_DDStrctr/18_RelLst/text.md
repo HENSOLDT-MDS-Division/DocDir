@@ -1,0 +1,1 @@
+Relations to any other DocDir record can be added to an item by adding a file called `relations.list` that contains a list of DocDir relations, see [`doc/examples/WorkingDir/5_Reference/7_Rltns/relations.list`](https://github.com/ESG-Elektroniksystem-und-Logistik-GmbH/DocDir/blob/main/doc/examples/WorkingDir/5_Reference/7_Rltns/relations.list).

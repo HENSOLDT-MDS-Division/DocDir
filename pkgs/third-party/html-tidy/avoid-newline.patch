@@ -1,0 +1,13 @@
+diff --git a/src/tidylib.c b/src/tidylib.c
+index 85d59e2..ecccd1c 100644
+--- a/src/tidylib.c
++++ b/src/tidylib.c
+@@ -2250,7 +2250,7 @@ int         tidyDocSaveStream( TidyDocImpl* doc, StreamOut* out )
+         else
+             TY_(PPrintTree)( doc, NORMAL, 0, &doc->root );
+ 
+-        TY_(PFlushLine)( doc, 0 );
++        TY_(PFlushLineSmart)( doc, 0 );
+         doc->docOut = NULL;
+     }
+ 

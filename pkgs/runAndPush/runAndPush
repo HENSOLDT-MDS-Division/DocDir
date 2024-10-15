@@ -1,0 +1,22 @@
+#!/bin/sh -eux
+TMP_WD=$(mktemp -d)
+git clone --depth 1 --branch "$2" "$1" $TMP_WD
+cd $TMP_WD
+rm -rf out
+mkdir out
+
+START=$(date --iso-8601=seconds)
+MSG=$(cd out; $3)
+END=$(date --iso-8601=seconds)
+
+echo "./out" > default.nix
+
+git add out default.nix
+
+if ! git diff --staged --quiet ; then
+  git commit -a -m "$MSG
+startedAt: $START
+endedAt: $END
+version: ${VERSION:-n/a}"
+  git push origin "$2"
+fi

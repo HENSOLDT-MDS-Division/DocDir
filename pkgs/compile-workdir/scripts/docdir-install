@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+LIB=${DOCDIR_COMPILE_WORKDIR_LIB:-./lib}
+source "$DOCDIR_CORE_LIB"/docdir-error.bash
+
+function help_() {
+  cat<<EOF
+install
+        Install docdir redo build system into current directory.
+EOF
+}
+
+function docdir-install() {
+  cp -if "$LIB"/redo/* ./
+  if [ -d .redo ]; then
+    >&2 echo -e ".redo already exists!\nRun\n\tredo clean\n\nto make sure the new installed docdir scripts are in sync with the redo cache."
+  fi
+}
+
+case "${1:-}" in
+  -h|--help)
+    help_
+    exit
+    ;;
+esac
+
+docdir-install

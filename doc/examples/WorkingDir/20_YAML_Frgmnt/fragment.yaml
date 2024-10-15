@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=./custom.schema.json
+name: urn:uuid:e406d5d6-285b-41b7-b519-2ff2ad6ef6ee
+alias: Func
+text.md: |
+  # Functional  Requirements
+meta:
+  date: 2023-06-21
+  wd:custom1: foobar
+  type: info
+subfragments:
+  - name: urn:uuid:79d36d8b-b402-493b-b7de-3dd859cf03b5
+    alias: Intro
+    text.md: |
+      This is some **markdown** information text that can be used as a note.
+    meta:
+      date: 2023-06-21
+      type: info
+  - name: urn:uuid:3126bb6f-7bbe-4e13-a5c4-f098c7c5ef9a
+    alias: AA
+    text.md: The application shall 
+    meta:
+      type: info
+  - name: urn:uuid:626f6fdf-0045-448c-9ebd-8cd9156fe57a
+    alias: Req-1!
+    text.md: The application shall show each requirement.
+    meta:
+      type: requirement
+      date: 2023-06-21
+    relations:
+      - dd:urn:uuid:79d36d8b-b402-493b-b7de-3dd859cf03b5?rel=refine

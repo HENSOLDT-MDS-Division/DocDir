@@ -1,0 +1,26 @@
+@startuml
+
+analog "Operational Low Temperature (°C)" between -40 and 25 as OpLow
+OpLow ticks num on multiple 5
+OpLow is 360 pixels height
+concise "Profile Runs" as test
+concise "FAN operation" as fan
+left footer: Time\nin hours
+fan is OFF
+
+@OpLow
+0 is 25
+8 is "-20"
+20 is "25"
+31 is "25"
+
+@test
+0 is TP_B
+0.5 is {-}
+15 is "TP_FULL"
+25 is {-}
+
+@fan
+0 is OFF
+
+@enduml

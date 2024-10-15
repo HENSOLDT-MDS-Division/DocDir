@@ -1,0 +1,1 @@
+<table><caption>Caption</caption><thead><tr><th>Source Column</th><th>Destination Column</th></tr></thead><tbody data-dd-placeholder="relation-rows" data-dd-relation-source="source" data-dd-relation-destination="target" data-dd-relation-type="use" data-dd-relation-direction="bidirect" /></table>

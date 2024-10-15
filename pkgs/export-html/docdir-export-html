@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -eu
+
+function help_() {
+  cat<<EOF
+export-html <input> <version> <buildId> <deploy> <output> [<out>]
+        Creates a directory with all files for html rendering in the
+        current directory from the input fragment full dir.
+        <input> dir, containing a fragment.full.xml
+        <version> string, containing document version
+        <buildId> string, containing build identification
+        <deploy> string, empty for not deployable documents, "1" for deployments
+        <output> string, "single" for one html file only,
+                          "multi" for one file per article
+        <out> out dir
+EOF
+}
+
+# let getopt check and reorder args for easier usage
+OPTIONS=h
+LONGOPTIONS=help
+PARSED=$(getopt --options=$OPTIONS --longoptions=$LONGOPTIONS --name "$0" -- "$@")
+eval set -- "$PARSED"
+
+while true; do
+  case "$1" in
+    -h|--help)
+      help_
+      exit
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      >&2 echo "programming error, not handled option: $1"
+      exit 3
+      ;;
+  esac
+done
+
+if [ $# -lt 5 ]; then
+  help_
+  exit 1
+fi
+
+args=()
+if [ -n "$2" ]; then
+  args+=("version=$2");
+fi
+
+if [ -n "$3" ]; then
+  args+=("buildId=$3");
+fi
+
+if [ -n "$4" ]; then
+  args+=("deploy=$4");
+fi
+
+if [ -n "$5" ]; then
+  args+=("output=$5");
+fi
+
+DEST=${6:-html}
+if [ ! -d "$DEST" ]; then
+  mkdir "$DEST"
+fi
+
+# allow custom project.xslt to be placed here
+cp "$DOCDIR_EXPORT_HTML"/lib/browser.xslt .
+
+saxonb -w2 "$1/fragment.full.xml" "browser.xslt" "${args[@]}"
+
+for f in "$DEST"/*.xml ; do
+  o="${f%%.xml}.html"
+  xsltproc "$DOCDIR_EXPORT_HTML/lib/html.xslt" "$f" > "$f.tmp"
+  # replace links to xhtml files with one to the html files
+  sed -i -r 's/(href="[a-zA-Z0-9_-]+\.)xml#urn:/\1html#urn:/g' "$f.tmp"
+  tidy --wrap 0 --vertical-space auto --tidy-mark no -output "$o" < "$f.tmp" 2> "$f.tidy.log" || ERR="$?"
+  sed '/trimming empty/d;/<img> lacks "alt"/d' "$f.tidy.log"
+  test "${ERR:-0}" != "2" # tidy returns 2 on error
+  rm "$f.tidy.log" "$f.tmp"
+done
+
+# replace redirect in html
+sed -i -r 's/(0; url=[a-zA-Z0-9_-]+\.)xml/\1html/g' "$DEST/index.html"
+
+cp --no-dereference -t "$DEST" "$1/objects"
+ln -s "$DOCDIR_EXPORT_HTML"/www/* "$DEST"

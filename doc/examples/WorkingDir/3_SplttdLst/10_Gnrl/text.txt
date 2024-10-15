@@ -1,0 +1,1 @@
+<p>A splitted list follows:</p><ul><li data-dd-placeholder="subfragments" /></ul>

@@ -1,0 +1,1 @@
+<h1>Starting Space in Table Data</h1><table><tbody><tr><td> A</td></tr></tbody></table>

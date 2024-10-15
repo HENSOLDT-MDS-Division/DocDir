@@ -1,0 +1,29 @@
+{
+    "$id": "custom.schema.json",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$ref": "#/definitions/Item",
+    "definitions": {
+        "Item": {
+            "allOf": [
+                { "$ref": "../../../../pkgs/jqPkgs/docdir/fragment.schema.json#/definitions/Item" }
+            ],
+            "properties": {
+                "meta": {
+                    "$ref": "#/definitions/Meta"
+                }
+            }
+        },
+        "Meta": {
+            "allOf": [
+                { "$ref": "../../../../pkgs/jqPkgs/docdir/fragment.schema.json#/definitions/Meta" }
+            ],
+            "properties": {
+                "wd:custom1": {
+                    "title": "Custom1",
+                    "description": "A custom WorkingDir meta field.",
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

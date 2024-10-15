@@ -1,0 +1,123 @@
+{
+    "$id": "pkgs/jqPkgs/docdir/fragment.schema.json",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$ref": "#/definitions/Item",
+    "definitions": {
+        "Subfragments": {
+            "type": "array",
+            "items": {
+                "$ref": "#/definitions/Item"
+            }
+        },
+        "Item": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "title": "Name",
+                    "description": "DocDir name",
+                    "$ref": "#/definitions/Urn",
+                    "defaultSnippets": [
+                        {
+                            "label": "UUID",
+                            "description": "Create a urn:uuid",
+                            "body": "urn:uuid:$UUID"
+                        }
+                    ]
+                },
+                "alias": {
+                    "title": "Alias",
+                    "description": "Used as the DocDir alias",
+                    "type": "string",
+                    "defaultSnippets": [
+                        {
+                            "label": "Alias",
+                            "description": "Alias Dummy",
+                            "body": "${1:A1}"
+                        }
+                    ]
+                },
+                "text.md": {
+                    "title": "Text",
+                    "description": "The item text (markdown).",
+                    "type": "string",
+                    "defaultSnippets": [
+                        {
+                            "label": "Text",
+                            "description": "Text Dummy",
+                            "body": "${1:The application shall }"
+                        }
+                    ]
+                },
+                "meta": {
+                    "$ref": "#/definitions/Meta"
+                },
+                "subfragments": {
+                    "$ref": "#/definitions/Subfragments"
+                },
+                "relations": {
+                    "title": "Relations",
+                    "description": "Relations to other items (e.g. higher requirements).",
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/definitions/Relation"
+                    }
+                }
+            },
+            "required": [
+                "name",
+                "alias",
+                "text.md"
+            ],
+            "title": "Item"
+        },
+        "Meta": {
+            "title": "Meta",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "$ref": "#/definitions/Type"
+                },
+                "author": {
+                    "title": "Author",
+                    "description": "The item author",
+                    "type": "string"
+                },
+                "date": {
+                    "title": "Date",
+                    "description": "The item date",
+                    "type": "string",
+                    "defaultSnippets": [
+                        {
+                            "label": "Date",
+                            "description": "Current Date",
+                            "body": "${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}"
+                        }
+                    ]
+                }
+            }
+        },
+        "Urn": {
+            "title": "URN",
+            "description": "A DocDir name",
+            "type": "string",
+            "pattern": "urn:.*"
+        },
+        "Relation": {
+            "title": "Relation",
+            "description": "A DocDir relation",
+            "type": "string",
+            "additionalProperties": false,
+            "pattern": "dd:urn:.*?rel=.*"
+        },
+        "Type": {
+            "title": "Type",
+            "type": "string",
+            "examples": [
+                "info",
+                "requirement"
+            ]
+        }
+    }
+}

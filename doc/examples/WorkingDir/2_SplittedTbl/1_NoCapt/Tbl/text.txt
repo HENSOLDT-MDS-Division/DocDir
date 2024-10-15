@@ -1,0 +1,9 @@
+<table>
+<thead>
+ <tr>
+  <th>Abbreviation</th>
+  <th>Description</th>
+ </tr>
+</thead>
+<tbody><tr data-dd-placeholder="subfragments" /></tbody>
+</table>

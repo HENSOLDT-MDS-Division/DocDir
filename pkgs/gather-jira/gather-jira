@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# dd:urn:uuid:d71c1cff-667b-451d-b903-0548f1fe5ffd?rel=implement
+set -eu
+set -o pipefail
+
+function help_() {
+  cat<<EOF
+gather-jira -s <url> <jql>
+
+Download issues from an JIRA REST API.
+For authentication use netrc file.
+Specify NETRC environment variable if netrc is not in HOME.
+
+<jql> filter JQL for issues (ORDER BY will be lost).
+
+-s|--server <url>
+    the JIRA REST url
+EOF
+}
+
+# let getopt check and reorder args for easier usage
+OPTIONS=hs:u:
+LONGOPTIONS=help,server:,user:
+PARSED=$(getopt --options=$OPTIONS --longoptions=$LONGOPTIONS --name "$0" -- "$@")
+eval set -- "$PARSED"
+
+while true; do
+  case "$1" in
+    -h|--help)
+      help_
+      exit
+      ;;
+    -s|--server)
+      REST_URL="$2/rest/api/2"
+      shift 2
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      >&2 echo "programming error, not handled option: $1"
+      exit 3
+      ;;
+  esac
+done
+
+if [ $# -lt 1 ]; then
+  help_
+  exit 1
+fi
+
+# max results as configured in JIRA
+MAX=2000
+# customfield_12230 does change with each request, so we have to remove it
+FIELDS="*all,-customfield_12230"
+# ISSUES will be a stream of json objects
+ISSUES=$(mktemp)
+
+DL=$(mktemp)
+START=0
+TOTAL=$((MAX + 1))
+
+NETRC_OPT=()
+if [ -f "${NETRC:-$HOME/.netrc}" ]; then
+  NETRC_OPT+=( "--netrc-file" "${NETRC:-$HOME/.netrc}" )
+fi
+
+while [ $START -lt $TOTAL ]; do
+  >&2 echo "Gather JIRA ($REST_URL): page $START/$TOTAL ($MAX)"
+  curl -G "${NETRC_OPT[@]}" "$REST_URL/search" \
+    --data-urlencode "jql=$1" \
+    --data-urlencode "maxResults=$MAX" \
+    --data-urlencode "startAt=$START" \
+    --data-urlencode "fields=$FIELDS" > "$DL"
+
+  jq 'if .issues then .issues[] else halt_error end' "$DL" >> "$ISSUES"
+  TOTAL=$(jq '.total' "$DL")
+  MAX=$(jq '.maxResults' "$DL")
+  START=$((START + MAX))
+done
+
+jq -s -f "${JQFILTER:-./issues.jq}" "$ISSUES" \
+  | tree2dir
+
+rm "$DL" "$ISSUES"

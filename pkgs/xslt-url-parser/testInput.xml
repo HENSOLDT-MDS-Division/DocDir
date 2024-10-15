@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cases>
+  <case>http</case>
+  <case>http://</case>
+  <case>http://abc</case>
+  <case>http://abc:8080</case>
+  <case>http://abc:8080/path1</case>
+  <case>http://abc/path1</case>
+  <case>http://abc/path1/path2</case>
+  <case>http://abc/path1/path2/path3</case>
+  <case>http://abc/path1/path2/path3?rel=def</case>
+  <case>http://abc/path1/path2/path3?rel=def&amp;rev=xyz</case>
+  <case>http://abc/path1/path2/path3?rel=def&amp;rev=xyz#anker</case>
+  <case>http://abc?rel=def&amp;rev=xyz#anker</case>
+  <case>docdir:///urn:uuid:8888aa90-51ea-4014-95c2-1bc43b9196a0/fragment?rel=partOf</case>
+  <case>http://abc:8080/path1/path2/path3?rel=def&amp;rev=xyz&amp;rev=zzz&amp;view=view1%2Cview2#anker</case>
+</cases>

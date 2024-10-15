@@ -1,0 +1,8 @@
+#!/bin/sh -eux
+
+sudo rm -rf /tmp/nix-build-docdir-compile-workdir.drv-0
+nix --keep-failed build ../..#docdir.compile-workdir && exit
+rm -rf fixtures
+sudo cp -r /tmp/nix-build-docdir-compile-workdir.drv-0/build/compile-workdir/install fixtures
+sudo chown -R "$USER":$(id -gn "$USER") fixtures/
+echo "fixtures have been updated successfully"

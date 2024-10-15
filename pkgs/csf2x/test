@@ -1,0 +1,7 @@
+#!/bin/sh -eux
+./csf2x.js ./test.csv < ./test.json
+diff ./test.csv ./fixture.csv
+
+./csf2x.js ./test.xlsx < ./test.json
+./xlsx2csf.js ./out.json < ./test.xlsx
+diff --ignore-all-space ./out.json ./test.json

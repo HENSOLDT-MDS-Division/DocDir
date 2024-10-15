@@ -1,0 +1,56 @@
+From 67be7f61a9740abe490fa5cbb4c19f1b3e54e87f Mon Sep 17 00:00:00 2001
+Date: Thu, 7 Nov 2019 17:05:22 +0100
+Subject: [PATCH] Preserve multiple spaces
+
+---
+ src/parse.c | 20 +-------------------
+ 1 file changed, 1 insertion(+), 19 deletions(-)
+
+diff --git a/src/parse.c b/src/parse.c
+index 82b4de3..9ea2295 100644
+--- a/src/parse.c
++++ b/src/parse.c
+@@ -269,7 +269,6 @@ read_word(FILE *f)
+ {
+ 	int ch, ch2;
+ 	unsigned long ix = 0;
+-	int have_whitespace = FALSE;
+ 	int is_control_word = FALSE;
+ 	int has_numeric_param = FALSE; /* if is_control_word==TRUE */
+ 	int need_unget = FALSE;
+@@ -294,24 +293,6 @@ read_word(FILE *f)
+ 	}
+ 	while (ch == '\n');
+ 
+-	if (ch == ' ')
+-	{
+-		/* Compress multiple space chars down to one.
+-		 */
+-		while (ch == ' ')
+-		{
+-			ch = my_getchar(f);
+-			have_whitespace = TRUE;
+-		}
+-		if (have_whitespace)
+-		{
+-			my_unget_char(ch);
+-			input_str[0] = ' ';
+-			input_str[1] = 0;
+-			return 1;
+-		}
+-	}
+-
+ 	switch (ch)
+ 	{
+ 	case EOF:
+@@ -387,6 +368,7 @@ read_word(FILE *f)
+ 	case '{':
+ 	case '}':
+ 	case ';':
++  case ' ':
+ 		input_str[0] = ch;
+ 		input_str[1] = 0;
+ 		return 1;
+-- 
+2.23.0
+

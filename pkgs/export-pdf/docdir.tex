@@ -1,0 +1,122 @@
+% DocDir tex macro library
+% Depends on the preamble.tex
+
+% dd:urn:uuid:c24eb20e-8499-4c29-8afd-6dbcd76ee56d?rel=implement
+\def\ddClassification{
+    \doif{\namedstructureuservariable{part}{doc_classification}}{}{%
+      \labeltext{dd_company_confidential}%
+    }%
+    \doif{\namedstructureuservariable{part}{doc_classification}}{public}{%
+      \labeltext{dd_public}%
+    }%
+    \doif{\namedstructureuservariable{part}{doc_classification}}{company-internal}{%
+      \labeltext{dd_company_internal}%
+    }%
+    \doif{\namedstructureuservariable{part}{doc_classification}}{company-confidential}{%
+      \labeltext{dd_company_confidential}%
+    }%
+    \doif{\namedstructureuservariable{part}{doc_classification}}{strictly-company-confidential}{%
+      \labeltext{dd_strictly_company_confidential}%
+    }%
+    \doif{\namedstructureuservariable{part}{doc_classification}}{vs-nfd}{%
+      \labeltext{dd_vs_nfd}%
+    }%
+}
+
+\def\ddCollectionCover#1{
+  \startpagemakeup[align=center,pagestate=start]
+    \bfc%
+    ~~\\
+    \externalfigure[memstream:///docdir][width=70mm]%
+    \blank[30mm]%
+    #1
+  \stoppagemakeup
+  \setupheadtext[content=Table of Content]
+  \completecontent
+}
+
+\def\ddSignatureRow#1#2#3#4{
+  \bTR\bTD{\bf #1\doiftext{#2}{\\\switchtobodyfont[9pt]\tf (#2)}}\eTD\bTD#3\eTD\bTD#4\eTD\bTD\eTD\bTD\eTD\eTR
+}
+
+\def\ddSignaturePage#1{
+  \starttitle[title=\labeltext{dd_approval_record_title}]
+    {\setupTABLE[width=\textwidth]
+    \setupTABLE[r][height=2cm]
+    \setupTABLE[r][1][height=fit,background=color,backgroundcolor=bgDark]
+    \setupTABLE[c][width=0.16\textwidth]
+    \setupTABLE[c][2][width=0.1\textwidth]
+    \setupTABLE[c][3][width=0.3\textwidth]
+    \setupTABLE[c][5][width=0.3\textwidth]
+    \setupTABLE[c][1][background=color,backgroundcolor=bgDark]
+    \bTABLE
+      \bTR\bTD\eTD\bTD{\bf{Organisation}}\eTD\bTD{\bf{Name}}\eTD\bTD{\bf{\labeltext{dd_date}}}\eTD\bTD{\bf{\labeltext{dd_signature}}}\eTD\eTR
+      #1
+    \eTABLE}\\
+  \stoptitle
+  \page
+}
+
+\startluacode
+	userdata = userdata or { }
+
+	function userdata.ddStartSection(keyvals)
+    named_values = utilities.parsers.settings_to_hash(keyvals)
+
+    idx = named_values['idx']
+    urn = named_values['urn']
+    title = named_values['title']
+    bookmark = named_values['bookmark'] or title
+    alias = named_values['alias']
+    identifier = named_values['identifier']
+    prelim = named_values['prelim'] or 'yes'
+
+    context('\\setMPpositiongraphic{POS-'..urn..'}{ddMargin}%%')
+    context('\\myMargin{ddMargin}{\\tf\\switchtobodyfont[8pt]%s}{\\tf\\switchtobodyfont[8pt]%s}{\\tf\\switchtobodyfont[8pt]%s}{\\tf\\switchtobodyfont[8pt]%s}%%',
+      named_values['ltmargin'] or '', named_values['lbmargin'] or '', named_values['rtmargin'] or '', named_values['rbmargin'] or '')
+    context('\\identifier{'..identifier..'}')
+    context('\\startstructurelevel['
+      ..'title={'..title..'\\hpos{POS-'..urn..'}{}\\defDDRef{'..alias..'}{'..urn..'}},'
+      ..'list={'..title..'},'
+      ..'bookmark={'..bookmark..'},'
+      ..'number='..prelim..','
+      ..'ownnumber='..idx..','
+      ..'incrementnumber='..prelim..']')
+	end
+\stopluacode
+
+\def\ddStartSection[#1]{\ctxlua{
+    userdata.ddStartSection([==[#1]==])}}
+
+\def\ddStopSection{
+\stopstructurelevel
+}
+
+\def\ddItem[#1][#2]{%
+  \setvariables[docdir:#1][#2]%
+}
+
+\def\ddMargin[#1]{\expanded{%
+  \doifinsetelse{#1}{img,object}{%
+    % in case of non-text content start below the \blank[none] instead of aligning baselines
+    \setMPpositiongraphic{POS-\getvariable{docdir:#1}{urn}}{ddMargin}{yoffset=2.7mm}%
+  }{%
+    \setMPpositiongraphic{POS-\getvariable{docdir:#1}{urn}}{ddMargin}%
+  }%
+  \myMargin{ddMargin}%
+    {\tf\switchtobodyfont[8pt]\getvariable{docdir:#1}{ltmargin}}%
+    {\tf\switchtobodyfont[8pt]\getvariable{docdir:#1}{lbmargin}}%
+    {\tf\switchtobodyfont[8pt]\getvariable{docdir:#1}{rtmargin}}%
+    {\tf\switchtobodyfont[8pt]\getvariable{docdir:#1}{rbmargin}}%
+  \hpos{POS-\getvariable{docdir:#1}{urn}}{}\identifier{\getvariable{docdir:#1}{identifier}}\hspace[-1em]%
+}}
+
+\def\ddAnchor[#1]{%
+  \expanded{\defDDRef{\getvariable{docdir:#1}{alias}}{\getvariable{docdir:#1}{urn}}}\hspace[-1em]%
+}
+
+\def\ddStopPart{
+\blank[samepage,big]
+\midaligned{\labeltext{dd_doc_end}}
+\stoppart
+}

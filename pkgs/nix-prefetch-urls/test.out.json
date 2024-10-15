@@ -1,0 +1,17 @@
+[
+  {
+    "name": "good1",
+    "url": "https://stedolan.github.io/jq/jq.png",
+    "content_type": "image/png",
+    "file": "/nix/store/w1vvrfjklhkhw10c2mlwfyjdg83cczj6-noname",
+    "http_code": 200,
+    "sha256": "0c2793bgljr6j258h27r44f5mwi6fk5sfcg6c2hxkpijdq28lj4v"
+  },
+  {
+    "name": "bad1",
+    "url": "https://stedolan.github.io/jq/jq.pn",
+    "content_type": null,
+    "error": "aHR0cHM6Ly9zdGVkb2xhbi5naXRodWIuaW8vanEvanEucG4KCjIyCg==",
+    "http_code": 404
+  }
+]

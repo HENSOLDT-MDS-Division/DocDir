@@ -1,0 +1,5 @@
+[{ "name": "good1"
+ , "url": "https://stedolan.github.io/jq/jq.png" }
+,{ "name": "bad1"
+ , "url": "https://stedolan.github.io/jq/jq.pn" }
+]

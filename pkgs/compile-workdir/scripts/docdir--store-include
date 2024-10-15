@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+LIB=${DOCDIR_COMPILE_WORKDIR_LIB:-./lib}
+source $LIB/docdir-error.bash
+
+function help_() {
+  cat<<EOF
+-store-include <in> <entities> <annotations> <tgts>
+        FOR INTERNAL USE
+        Transform xml input by resolving "docdir:include"s.
+
+        <in> input xml
+        <entities> path to CAS entities
+        <annotations> path to CAS annotations
+        <tgts> path to annotation tgts file
+EOF
+}
+
+function docdir--store-include() {
+  exec saxonb "$1" $LIB/include.xslt "+entities=$2" "+annotations=$3" "+tgts=$4"
+}
+
+case "${1:-}" in
+  -h|--help)
+    help_
+    exit
+    ;;
+esac
+
+docdir--store-include "$@"

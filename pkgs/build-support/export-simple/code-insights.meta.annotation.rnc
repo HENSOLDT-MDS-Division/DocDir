@@ -1,0 +1,18 @@
+namespace code-insights = "http://docdir.esg-gmbh.de/annotation/code-insights"
+
+annotation.meta.content &= code-insights
+
+code-insights = empty
+
+code-insights |=
+  element code-insights:project { text }?
+& element code-insights:repo { text }?
+& element code-insights:level {
+    string "alert"
+  | string "crit"
+  | string "err"
+  | string "warning"
+  | string "notice"
+  | string "info"
+  | string "debug"
+  }

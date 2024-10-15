@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=./db.schema.json
+- type: configuration-item
+  name: urn:uuid:afc21c28-012c-4052-acf8-1e89091ab25f
+  alias: CI1
+  title: Configuration Item 1
+  status: draft
+  contain:
+    - urn:uuid:fd710da2-efd2-486f-9e3a-1376ce001ad8
+    - urn:uuid:a7270b09-75af-4f53-8493-2deab63918f8
+    - urn:uuid:46fed283-3f7e-441b-8a60-9c7dafe8dd88
+    - urn:uuid:102748b4-9c06-4cef-a379-86eb3979d8bb
+    - urn:uuid:9eef699c-dd0c-43a0-90d5-a0a8fafa1c0b
+    - urn:uuid:ff64502a-e2f5-4733-950f-7e39ec2aa034
+- type: configuration-item
+  name: urn:uuid:fd710da2-efd2-486f-9e3a-1376ce001ad8
+  alias: CI2
+  title: Configuration Item 2
+  status: draft
+  contain:
+    - urn:uuid:edd8599d-d586-4666-88d7-da87fa493c54
+- type: configuration-item
+  name: urn:uuid:a7270b09-75af-4f53-8493-2deab63918f8
+  alias: CI3
+  title: Configuration Item 3
+  status: draft
+- type: configuration-item
+  name: urn:uuid:edd8599d-d586-4666-88d7-da87fa493c54
+  alias: CI4
+  title: Configuration Item 4
+  status: draft
+  contain:
+    - urn:uuid:236b2612-3267-4f51-bf21-35f7e02e497b
+  definedBy:
+    - urn:uuid:9644ede6-7f40-4367-8569-ab91cf45a518
+- type: artifact
+  name: urn:uuid:9644ede6-7f40-4367-8569-ab91cf45a518
+  alias: A4
+  title: Artifact 4
+  status: draft
+  location:
+    DIN: https://www.din.de/de
+- type: configuration-item
+  name: urn:uuid:46fed283-3f7e-441b-8a60-9c7dafe8dd88
+  alias: CI5
+  title: Configuration Item 5
+  status: draft
+  contain:
+    - urn:uuid:edd8599d-d586-4666-88d7-da87fa493c54
+- type: configuration-item
+  name: urn:uuid:102748b4-9c06-4cef-a379-86eb3979d8bb
+  alias: CI6
+  title: Configuration Item 6
+  status: draft
+  contain:
+    - urn:uuid:edd8599d-d586-4666-88d7-da87fa493c54
+- type: configuration-item
+  name: urn:uuid:9eef699c-dd0c-43a0-90d5-a0a8fafa1c0b
+  alias: CI7
+  title: Configuration Item 7
+  status: draft
+  contain:
+    - urn:uuid:edd8599d-d586-4666-88d7-da87fa493c54
+- type: configuration-item
+  name: urn:uuid:ff64502a-e2f5-4733-950f-7e39ec2aa034
+  alias: CI8
+  title: Configuration Item 8
+  status: draft
+  contain:
+    - urn:uuid:edd8599d-d586-4666-88d7-da87fa493c54
+- type: configuration-item
+  name: urn:uuid:236b2612-3267-4f51-bf21-35f7e02e497b
+  alias: CI9
+  title: Configuration Item 9
+  status: draft

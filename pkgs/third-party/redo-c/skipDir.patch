@@ -1,0 +1,34 @@
+diff --git a/redo.c b/redo.c
+index 44948b1..be4c2ee 100644
+--- a/redo.c
++++ b/redo.c
+@@ -200,6 +200,20 @@ redo_ifcreate(int fd, char *target)
+ 	dprintf(fd, "-%s\n", target);
+ }
+ 
++static int
++isFile(const char* dofile)
++{
++	struct stat st;
++
++	if(stat(dofile, &st) == 0)
++	{
++		if((st.st_mode & S_IFMT) == S_IFREG)
++			return 1;
++	}
++
++	return 0;
++}
++
+ static char *
+ check_dofile(const char *fmt, ...)
+ {
+@@ -210,7 +224,7 @@ check_dofile(const char *fmt, ...)
+ 	vsnprintf(dofile, sizeof dofile, fmt, ap);
+ 	va_end(ap);
+ 
+-	if (access(dofile, F_OK) == 0) {
++	if (access(dofile, F_OK) == 0 && isFile(dofile)) {
+ 		return dofile;
+ 	} else {
+ 		redo_ifcreate(dep_fd, dofile);

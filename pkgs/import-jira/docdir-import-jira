@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# dd:urn:uuid:d71c1cff-667b-451d-b903-0548f1fe5ffd?rel=implement
+set -eu
+set -o pipefail
+
+function help_() {
+  cat<<EOF
+import-jira <jql> <jiraurl> <files...>
+        Creates an docdir working dir from an JIRA REST API dump
+        (see gather-jira).
+        <jql> JQL that was used for the dump
+        <jiraurl> JIRA server that was used for the dump
+EOF
+}
+
+# let getopt check and reorder args for easier usage
+OPTIONS=h
+LONGOPTIONS=help
+PARSED=$(getopt --options=$OPTIONS --longoptions=$LONGOPTIONS --name "$0" -- "$@")
+eval set -- "$PARSED"
+
+while true; do
+  case "$1" in
+    -h|--help)
+      help_
+      exit
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      >&2 echo "programming error, not handled option: $1"
+      exit 3
+      ;;
+  esac
+done
+
+if [ $# -lt 3 ]; then
+  help_
+  exit 1
+fi
+
+JQL="$1"
+shift
+URL="$1"
+shift
+
+set -o xtrace
+jq --arg jql "$JQL" --arg jiraurl "$URL" --argfile metaAttr "$META_ATTR" -f "${JQFILTER:-./issue2fragment.jq}" -s "$@" \
+  | tree2dir

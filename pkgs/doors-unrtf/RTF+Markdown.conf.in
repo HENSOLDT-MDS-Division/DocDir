@@ -1,0 +1,181 @@
+#Test of comments
+comment_begin
+	<!--
+comment_end
+	-->
+	
+document_begin
+	
+document_end
+	
+header_begin
+	
+header_end
+	
+document_title_begin
+	
+document_title_end
+	
+document_author_begin
+	
+document_author_end
+	
+document_changedate_begin
+	<!-- changed:
+document_changedate_end
+	-->
+	
+body_begin
+	
+body_end
+	
+paragraph_begin
+	
+paragraph_end
+	
+	
+center_begin
+	
+center_end
+	
+justify_begin
+	
+justify_end
+	
+align_left_begin
+	
+align_left_end
+	
+align_right_begin
+	
+align_right_end
+	
+forced_space
+	 
+line_break
+	
+	
+page_break
+	
+hyperlink_begin
+	[hyperlink](
+hyperlink_end
+	)
+imagelink_begin
+	![alt](
+imagelink_end
+	)
+table_begin
+	
+table_end
+	
+	
+table_row_begin
+	|
+table_row_end
+	
+	
+table_cell_begin
+	
+table_cell_end
+	|
+bold_begin
+	<strong>
+bold_end
+	</strong>
+italic_begin
+	<em>
+italic_end
+	</em>
+underline_begin
+	<u>
+underline_end
+	</u>
+dbl_underline_begin
+	<u>
+dbl_underline_end
+	</u>
+superscript_begin
+	<sup>
+superscript_end
+	</sup>
+subscript_begin
+	<sub>
+subscript_end
+	</sub>
+strikethru_begin
+	<del>
+strikethru_end
+	</del>
+dbl_strikethru_begin
+	<del>
+dbl_strikethru_end
+	</del>
+pointlist_begin
+	
+	
+pointlist_end
+	
+	
+pointlist_item_begin
+	- 
+pointlist_item_end
+	
+numericlist_begin
+	
+	
+numericlist_end
+	
+	
+numericlist_item_begin
+	\#. 
+numericlist_item_end
+	
+fontsize10_begin
+	
+fontsize_begin
+	
+fontsize_end
+	
+unisymbol_print
+	&#%;
+utf8_encoding
+	
+chars.right_quote
+	&#8217;
+chars.left_quote
+	&#8216;
+chars.right_dbl_quote
+	&#8221;
+chars.left_dbl_quote
+	&#8220;
+chars.endash
+	&#8211;
+chars.emdash
+	&#8212;
+chars.bullet
+	&#8226;
+chars.lessthan
+	&lt;
+chars.greaterthan
+	&gt;
+chars.amp
+	&amp;
+chars.copyright
+	&#169;
+chars.trademark
+	&#8482;
+chars.nonbreaking_space
+	&#160;
+<U22>
+	"
+<U26>
+	&amp;
+34
+	"
+38
+	&amp;
+60
+	&lt;
+62
+	&gt;

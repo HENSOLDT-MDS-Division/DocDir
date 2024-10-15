@@ -1,0 +1,74 @@
+%template specific layout setup
+
+\startsetups[template]
+
+  \setup[dd_default]
+
+  %set your font here
+  \definefontfamily[template][sans][arialnarrow]
+  \definefontfamily[template][mono][DejaVu]
+  \setupbodyfont [template,11pt]
+
+  \setuplayout[
+    %set your page layout here
+  ]
+
+  \unexpanded\def\myMargin##1##2##3##4##5%
+  {
+    %define your margin position here
+  }
+
+  %set your watermark position here
+  \setlayerframed[watermarkPage]
+            [preset=middleright]
+            [frame=off,foregroundcolor=ddBlueWatermark]
+            {\scale[sx=6,sy=6]{\rotate[rotation=90]{\framed[align=middle,frame=off]{\namedstructureuservariable{part}{doc_watermark}}}}}
+  \def\ddSetWaterMark{%
+    \setupbackgrounds[page][setups=template,background=watermarkPage]
+  }
+
+  %set your labeltext here
+  \setuplabeltext[de][]
+  \setuplabeltext[en][]
+
+  \def\ddLogo{%
+    %define your logo here
+  }
+
+  \def\ddHeader{
+    \startsetups[headertext]
+    %define your header for title page here 
+    \stopsetups
+  }
+
+  \def\ddHeaderSection{
+    \startsetups[headertext]
+    %define your header for your document here
+    \stopsetups
+  }
+
+  \def\ddFooter{
+    \startsetups[footertext]
+    %define your footer for title page here
+    \stopsetups
+  }
+
+  \def\ddFooterSection{
+    \startsetups[footertext]
+    %define your footer for your document here
+    \stopsetups
+  }
+
+  \def\ddTitlePage{
+    %define your title page here
+  }
+
+  \def\ddPrelim{
+    %define your prelim here
+  }
+
+  \def\ddTOC{
+    %define your table of content here
+  }
+
+\stopsetups

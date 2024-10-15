@@ -1,0 +1,26 @@
+default namespace="http://docdir.esg-gmbh.de"
+
+fragment = element fragment
+{ attribute rev {text} ? # only full
+, element name { xsd:string { pattern = "urn:.+" } }
+, fragment.item_node
+, fragment.subfragments
+, fragment.annotations }
+
+fragment.item_node =
+  include_hash
+
+fragment.subfragments =
+  include_hash
+| element subfragments
+  { attribute rev {text} ? # only full
+  , element name { xsd:string { pattern = "urn:.+" } }
+  , fragment.subfragments.content }
+
+fragment.subfragments.content =
+  include_hash *
+
+fragment.annotations =
+  empty
+
+include_hash = element include { xsd:string { pattern = "[a-f0-9]{64}" } }

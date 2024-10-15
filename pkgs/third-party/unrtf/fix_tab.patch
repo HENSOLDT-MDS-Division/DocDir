@@ -1,0 +1,21 @@
+Index: unrtf-0.21.10/src/convert.c
+===================================================================
+--- unrtf-0.21.10.orig/src/convert.c
++++ unrtf-0.21.10/src/convert.c
+@@ -1714,7 +1714,7 @@ cmd_tab(Word *w, int align, char has_par
+ 	 * assume the font is fixed width and that
+ 	 * the tabstops are 8 characters apart.
+ 	 */
+-	int need = 8 - (total_chars_this_line % 8);
++	int need = 4 - (total_chars_this_line % 4);
+ 	total_chars_this_line += need;
+ 	while (need > 0)
+ 	{
+@@ -1724,7 +1724,6 @@ cmd_tab(Word *w, int align, char has_par
+ 		}
+ 		need--;
+ 	}
+-	printf("\n");
+ 	return FALSE;
+ }
+ 

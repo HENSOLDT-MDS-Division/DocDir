@@ -1,0 +1,233 @@
+%default layout setup
+
+\startsetups[dd_default]
+
+  \definefontfamily[dd_default][sans][arialnarrow]
+  \definefontfamily[dd_default][mono][DejaVu]
+
+  \setupbodyfont[dd_default,11pt]
+
+  \setuplayout[reset]
+
+  \setuplayout[
+    backspace=40mm,
+    width=130mm,
+    topspace=10mm,
+    top=0mm,
+    topdistance=0mm,
+    header=20mm,
+    headerdistance=5mm,
+    footer=20mm,
+    footerdistance=10mm,
+    bottom=0mm,
+    bottomdistance=0mm,
+    height=280mm,
+    leftmargindistance=5mm,
+    leftmargin=25mm,
+    leftedgedistance=0mm,
+    leftedge=10mm,
+    rightmargindistance=5mm,
+    rightmargin=25mm,
+    rightedgedistance=0mm,
+    rightedge=10mm,
+    textheight=225mm
+  ]
+
+  \unexpanded\def\myMargin##1##2##3##4##5%
+  {
+  \startMPpositiongraphic{##1}
+    label.llft("##2", origin shifted - (\MPx{\MPvar{self}}-3.57cm,\MPvar{yoffset}-2.75mm));
+    label.llft("##3", origin shifted - (\MPx{\MPvar{self}}-3.57cm,\MPvar{yoffset}+0.0mm));
+    label.lrt("##4", origin shifted - (\MPx{\MPvar{self}}-17.42cm,\MPvar{yoffset}-2.75mm));
+    label.lrt("##5", origin shifted - (\MPx{\MPvar{self}}-17.42cm,\MPvar{yoffset}+0.0mm));
+  \stopMPpositiongraphic
+  }
+
+  \def\ddSetWaterMark{%
+  }
+
+  \setuplabeltext[de][
+  dd_page=Seite,
+  dd_page_short=S.,
+  dd_toc=Inhaltsverzeichnis,
+  dd_roi=Bezeichnerverzeichnis,
+  dd_roi_description=,
+  dd_lof=Abbildungsverzeichnis,
+  dd_figure=Abbildung,
+  dd_lot=Tabellenverzeichnis,
+  dd_table=Tabelle,
+  dd_reference=Referenz,
+  dd_number=Dok-Nr.,
+  dd_issue=Ausgabe,
+  dd_date=Datum,
+  dd_doc_number=Dokumentnummer,
+  dd_author=Autor,
+  dd_issue_date=Ausgabe Datum,
+  dd_doc_id=Dokument Id.,
+  dd_title=Dokumenttitel,
+  dd_phone=Telefon,
+  dd_fax=Fax,
+  dd_legalnotice=Alle Rechte vorbehalten. Vervielfältigung nur mit unserer Genehmigung gestattet.,
+  dd_public=offen,
+  dd_company_internal=firmenintern,
+  dd_company_confidential=firmenvertraulich,
+  dd_strictly_company_confidential=streng firmenvertraulich,
+  dd_vs_nfd=VS – NUR FÜR DEN DIENSTGEBRAUCH,
+  dd_approval_record_title=Freigabe,
+  dd_signature=Unterschrift,
+  dd_submitted_by=vorgelegt Ersteller,
+  dd_completed_by=fertiggestellt Prüfer,
+  dd_authorized_by=genehmigt PM/PL,
+  dd_released_by=freigegeben QSV,
+  dd_ffb=Fürstenfeldbruck,
+  dd_approval_nr=Genehmigungsnummer,
+  dd_doc_end={- Dokumentende -},
+  dd_of=von]
+\setuplabeltext[en][
+  dd_page=Page,
+  dd_page_short=p.,
+  dd_toc=Table of Content,
+  dd_roi=Register of Identifier,
+  dd_roi_description=,
+  dd_lof=List of Figures,
+  dd_figure=Figure,
+  dd_lot=List of Tables,
+  dd_table=Table,
+  dd_reference=Reference,
+  dd_number=Number,
+  dd_issue=Issue,
+  dd_date=Date,
+  dd_doc_number=Document Number,
+  dd_author=Author,
+  dd_issue_date=Issue Date,
+  dd_doc_id=Document Id.,
+  dd_title=Document Title,
+  dd_phone=Telephone,
+  dd_fax=Fax,
+  dd_legalnotice=All rights reserved. Our permission is required prior to reproduction.,
+  dd_public=PUBLIC,
+  dd_company_internal=COMPANY INTERNAL,
+  dd_company_confidential=COMPANY CONFIDENTIAL,
+  dd_strictly_company_confidential=STRICTLY COMPANY CONFIDENTIAL,
+  dd_vs_nfd=VS – NUR FÜR DEN DIENSTGEBRAUCH,
+  dd_approval_record_title=Approval Record,
+  dd_signature=Signature,
+  dd_submitted_by=Submitted,
+  dd_completed_by=Completed,
+  dd_authorized_by=Authorised PM/PL,
+  dd_released_by=Released QSV,
+  dd_ffb=Fuerstenfeldbruck,
+  dd_approval_nr=Approval Number,
+  dd_doc_end={- End of Document -},
+  dd_of=of]
+
+  \def\ddLogo{%
+  }
+
+  \def\ddHeader{
+    \startsetups[headertext]
+      \doiftext{\namedstructureuservariable{part}{project}}{%
+        \llap{\framed[align=right,width=30mm,frame=off]{\switchtobodyfont[22pt]\bf\namedstructureuservariable{part}{project}}}%
+      }%
+      \hfill
+    \stopsetups
+  }
+
+  \def\ddHeaderSection{
+    \startsetups[headertext]
+      \doiftext{\namedstructureuservariable{part}{project}}{%
+        \llap{\framed[align=right,width=30mm,frame=off]{\switchtobodyfont[22pt]\bf\namedstructureuservariable{part}{project}}}%
+        \rlap{%
+        \framed[align=right,frame=off,location=hanging,loffset=-29.8mm]{\switchtobodyfont[11pt]\namedstructurevariable{part}{title}}%
+        }%
+      }%
+     \hfill
+    \stopsetups
+  }
+
+% for unknown reason the left footer needs to be shifter 1.4mm to the left!
+\def\ddFooterLeft{%
+  \llap{\framed[frame=off,align=left,roffset=5.4mm,boffset=1.0mm]{%
+    \setupinterlinespace[line=10pt]%
+    \doiftext{\namedstructureuservariable{part}{doc_number}}{\labeltext{dd_number}\\}
+    \doiftext{\namedstructureuservariable{part}{doc_issue}}{\labeltext{dd_issue}\\}
+    \doiftext{\namedstructureuservariable{part}{doc_date}}{\labeltext{dd_date}\\}
+  }}%
+  \rlap{\startframed[frame=off,align=right,loffset=-1.4mm,boffset=1.0mm]%
+    \setupinterlinespace[line=10pt]%
+    \doiftext{\namedstructureuservariable{part}{doc_number}}{\namedstructureuservariable{part}{doc_number}~\\}
+    \doiftext{\namedstructureuservariable{part}{doc_issue}}{\namedstructureuservariable{part}{doc_issue}~\\}
+    \doiftext{\namedstructureuservariable{part}{doc_date}}{\namedstructureuservariable{part}{doc_date}~\\}
+  \stopframed}%
+}
+
+% for unknown reason the right footer needs to be shifter 0.4mm to the right!
+\def\ddFooterRight{%
+  \llap{\framed[frame=off,align=left,roffset=-0.4mm]{\labeltext{dd_page}}}%
+  \rlap{\framed[frame=off,align=right,loffset=3.6mm]{\pagenumber{} \labeltext{dd_of} \totalnumberofpages}}%
+}
+
+  \def\ddFooter{
+    \startsetups[footertext]
+      \switchtobodyfont[8pt]%
+      % no left info box
+      \hfill\ddFooterRight
+    \stopsetups
+  }
+
+  \def\ddFooterSection{
+    \startsetups[footertext]
+      \switchtobodyfont[8pt]%
+      \ddFooterLeft
+      \hfill\ddFooterRight
+    \stopsetups
+  }
+
+  \def\ddTitlePage{
+    % dd:urn:uuid:32b66171-aff6-4db9-a296-d987d4e1cad2?rel=implement
+    \doifnot{\namedstructureuservariable{part}{doc_deploy}}{}{\ddSetWaterMark}
+    \doif{\namedstructureuservariable{part}{doc_deploy}}{}{\setupbackgrounds[page][setups=watermarkInternal,background=watermarkInternalUse]}
+    \blank[2cm]
+    \startframed[frame=off,align=flushleft,width=\textwidth,height=.7\textheight,loffset=-1mm]
+      {\tfc%
+      \framed[frame=off,width=.35\textwidth,align=flushleft,height=2\lineheight,loffset=-1mm]%
+        {\labeltext{dd_title}: }%
+      \framed[frame=off,width=.6\textwidth,align=flushleft,height=2\lineheight,loffset=-1mm]%
+        {\unhyphenated\namedstructurevariable{part}{title}}%
+      }
+      \vfill
+      \vfill
+    \stopframed
+  }
+
+  \def\ddPrelim{
+  % no prelim
+  }
+
+  \def\ddTOC{
+    \starttitle[title=\labeltext{dd_toc} \hfill \labeltext{dd_page}]
+      \placesummary
+    \stoptitle
+  }
+
+  \def\ddLOT{
+    \starttitle[title=\labeltext{dd_lot} \hfill \labeltext{dd_page}]
+      \placetables
+    \stoptitle
+  }
+
+  \def\ddLOF{
+    \starttitle[title=\labeltext{dd_lof} \hfill \labeltext{dd_page}]
+      \ddItem[figure][ltmargin={},lbmargin={},rtmargin={},rbmargin={}]
+      \placefigures
+    \stoptitle
+  }
+
+  \def\ddROI{
+    \starttitle[title=\labeltext{dd_roi}]
+      \labeltext{dd_roi_description}
+      \placeidentifier
+    \stoptitle
+  }
+
+\stopsetups

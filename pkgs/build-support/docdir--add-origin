@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -eu
+
+URL=$1
+PREFIX=$2
+QUERY=$3
+
+find . -name "name.txt" -printf "%h\n" \
+| while read -r LOCAL_REL_PATH; do
+    DIR="$LOCAL_REL_PATH/@origin"
+    if [ ! -e "$DIR" ]; then
+      echo "create $DIR"
+      mkdir "$DIR"
+      REL_PATH="${PREFIX%%/}${PREFIX:+/}${LOCAL_REL_PATH:2}"
+      echo -n "\"@xmlns:origin\": http://docdir.esg-gmbh.de/annotation/origin
+origin:relative: $REL_PATH
+origin:url: ${URL}/$REL_PATH${QUERY}" > "$DIR/meta.yaml"
+    fi
+  done

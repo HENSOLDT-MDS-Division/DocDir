@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+LIB=${DOCDIR_CORE:-./lib}
+source $LIB/docdir-error.bash
+
+function help_() {
+  cat<<EOF
+gen-name
+        Output a new URN that is qualified to be used as a docdir name.
+EOF
+}
+
+function docdir-gen-name() {
+  echo "urn:uuid:$(uuidgen)"
+}
+
+case "${1:-}" in
+  -h|--help)
+    help_
+    exit
+    ;;
+esac
+
+docdir-gen-name

@@ -1,0 +1,58 @@
+namespace d = "http://docdir.esg-gmbh.de"
+
+item_node = element d:item
+{ attribute rev {text} ? # only full
+& item_node.content
+& item.relations
+& item.name
+& item.alias
+& item.aliasScope
+& item.meta
+& item.annotations
+}
+
+item_node.content =
+  item.text
+
+item_node.content |=
+  item.reference
+| item.object
+
+item.text = element d:text{xh_content}
+item.object = element d:object{xh_content}
+item.reference = element d:reference{ xsd:string { pattern = "docdir:///urn:.*/(fragment|subfragments)(\?.*)?" } }
+
+item.relations = element d:relations{ item.relation* }
+item.relation = element d:relation{ xsd:string { pattern = "docdir:///urn:.*/(item|fragment|subfragments)(\?.*)?" } }
+
+item.name = element d:name{ xsd:string { pattern = "urn:.*" } }
+
+item.alias = element d:alias{text}
+item.aliasScope = element d:aliasScope{ string "article" }?
+
+item.meta = element d:meta{ item.meta.content }
+item.meta.content =
+  element d:type{text}?
+& element d:author{text}?
+& element d:date{text}?
+& element d:publisher{text}?
+& element d:shortName{text}?
+& element d:shortText{text}?
+& element d:view{text}*
+& ## dd:urn:uuid:d5d5ea9f-ed86-4779-8f83-736b74dd42ab?rel=implement
+  element d:language{ xsd:string { pattern = "en_US|de_DE" } }?
+& ## dd:urn:uuid:a6f03f76-b69a-4dfa-9fdc-d41730314ab7?rel=implement
+  element d:classification{ xsd:string { pattern = "public|company-internal|company-confidential|strictly-company-confidential|vs-nfd" } }?
+& item.meta.content.link*
+
+item.meta.content.link =
+  ## A link to a resource outside of DocDir's scope
+  element d:link {
+    ## The text printed as the link content similar to xhtml:a content text.
+    element d:label{text}
+  & ## The link target similar to xhtml:a href (https://www.w3.org/2007/07/xhtml-basic-ref.html#elem_a)
+    element d:href{text}
+  }
+
+item.annotations =
+  empty

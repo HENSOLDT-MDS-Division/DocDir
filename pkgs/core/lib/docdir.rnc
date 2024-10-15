@@ -1,0 +1,31 @@
+namespace xh = "http://www.w3.org/1999/xhtml"
+namespace d = "http://docdir.esg-gmbh.de"
+
+any_content = any_element* & text
+any_element = element * { any_attribute*, any_content }
+any_attribute = attribute * { text }
+
+xh_content = xh_element* & text
+xh_element = element xh:* { any_attribute*, xh_content }
+
+include "fragment.rnc"
+include "item.rnc"
+include "annotation.rnc"
+
+fragment.subfragments.content |=
+  fragment*
+
+fragment.item_node |=
+  item_node
+
+fragment.annotations |=
+  annotation*
+
+item.annotations |=
+  annotation*
+
+start =
+  fragment
+  | item_node
+  | annotation
+  | fragment.subfragments

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -e
+set -o nounset
+
+function indent {
+  sed 's,^, ,'
+}
+
+function main {
+  local IN="$1"
+  echo "path: $1"
+  echo "mime-type: $(file -b --mime-type "$IN")"
+  echo "size: $(stat -c "%s" "$IN")"
+  echo "description: |+"
+  file -b "$IN" | indent
+}
+
+  main "$1" \
+| yaml2json

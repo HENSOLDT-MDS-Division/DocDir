@@ -1,0 +1,32 @@
+default namespace="http://docdir.esg-gmbh.de/annotation"
+namespace origin = "http://docdir.esg-gmbh.de/annotation/origin"
+namespace log = "http://docdir.esg-gmbh.de/annotation/log"
+
+annotation =
+  element annotation
+  { attribute rev {text} ? # only full
+  & element name { xsd:string { pattern = "urn:.+" } }
+  & element reference { text }
+  & element alias { text }
+  & element text { xh_content } ?
+  & annotation.meta?
+  & annotation* }
+
+annotation.meta = element meta{ annotation.meta.content }
+annotation.meta.content =
+  element author{text} ?
+& element date{text} ?
+& element type{text} ?
+& element origin:relative {text} ?
+& element origin:url {text} ?
+& element origin:description {text} ?
+& element log:severity {
+    string "alert"
+  | string "crit"
+  | string "err"
+  | string "warning"
+  | string "notice"
+  | string "info"
+  | string "debug"
+  } ?
+& element log:facility {text} ?

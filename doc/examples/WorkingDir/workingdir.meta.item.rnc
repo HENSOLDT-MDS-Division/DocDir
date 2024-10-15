@@ -1,0 +1,11 @@
+namespace wd = "http://docdir.esg-gmbh.de/workingdir"
+
+item.meta.content &= workingdir
+
+workingdir =
+  element wd:custom1 {text}?
+& element wd:custom2 {text}?
+
+workingdir |=
+  element wd:condition { string "cond1" }
+& element wd:conditionalField {text}

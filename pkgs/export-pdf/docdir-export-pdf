@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+LIB=${DOCDIR_EXPORT_PDF:-.}${DOCDIR_EXPORT_PDF:+/lib}
+
+function help_() {
+  cat<<EOF
+export-pdf <input> <buildId> <deploy> <identifierRegister>
+        Creates an output PDF from the input fragment.full.xml.
+        Produces an fragment.pdf file beside the fragment.full.xml.
+        <input> dir, containing a fragment.full.xml
+        <buildId> string, containing build identification
+        <deploy> string, empty for not deployable documents, "1" for deployments
+        <identifierRegister> set to "1" to enable identifier register
+EOF
+}
+
+# let getopt check and reorder args for easier usage
+OPTIONS=h
+LONGOPTIONS=help
+PARSED=$(getopt --options=$OPTIONS --longoptions=$LONGOPTIONS --name "$0" -- "$@")
+eval set -- "$PARSED"
+
+while true; do
+  case "$1" in
+    -h|--help)
+      help_
+      exit
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      >&2 echo "programming error, not handled option: $1"
+      exit 3
+      ;;
+  esac
+done
+
+if [ $# -lt 3 ]; then
+  help_
+  exit 1
+fi
+
+test -f "$1"/fragment.full.xml
+
+cp "$LIB"/* "$1"/
+
+cd "$1"
+
+args=()
+if [ -n "$2" ]; then
+  args+=("buildId=$2");
+fi
+
+if [ -n "$3" ]; then
+  args+=("deploy=$3");
+fi
+
+if [ -n "$4" ]; then
+  args+=("roi=$4");
+fi
+
+command time \
+  -f "xslt_real %e s\nxslt_user %U s\nxslt_system %S s\nxslt_max_res %M KiB" \
+  -a -o metrics \
+  saxonb -w2 fragment.full.xml document.xslt "${args[@]}" > document.tex
+
+ulimit -Sv "$(numfmt --from=iec-i --to-unit=Ki 3Gi)"
+command time \
+  -f "pdf_real %e s\npdf_user %U s\npdf_system %S s\npdf_max_res %M KiB" \
+  -a -o metrics \
+  context document --result=fragment
+
+test -f fragment.pdf

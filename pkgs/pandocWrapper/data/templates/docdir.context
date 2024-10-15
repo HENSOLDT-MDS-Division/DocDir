@@ -1,0 +1,61 @@
+\input preamble
+
+\definecounter[tblC][way=bypart]
+
+%% Fix startenumerate
+\define\startenumerate\startitemize
+\define\stopenumerate\stopitemize
+
+%% pandoc
+
+\starttext
+
+\startpart[
+  title={$title$}
+$if(reference)$
+  ,reference={$reference$}
+$endif$
+][
+  project={$project$},
+$if(reference)$
+  dd_name={$reference$},
+$endif$
+  dd_hash={--},
+  doc_number={$number$},
+  doc_issue={$issue$},
+  doc_date={$date$},
+  doc_author={$author$},
+  doc_classification={$classification$},
+  doc_deploy={$deploy$},
+  doc_watermark={$watermark$}
+]
+\setup[dd_default]
+\setuppapersize[main]
+\ddTitlePage
+\ddHeader
+\ddFooter
+\page
+
+\ddHeaderSection
+\ddFooterSection
+
+\ddTOC
+\page
+$if(lot)$
+\ddLOT
+$endif$
+$if(lof)$
+\ddLOF
+$endif$
+$if(lot)$
+$if(lof)$
+\page
+$endif$
+$endif$
+$if(roi)$
+\ddROI
+$endif$
+
+$body$
+
+\stoptext

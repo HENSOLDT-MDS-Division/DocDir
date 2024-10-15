@@ -1,0 +1,5 @@
+namespace release = "http://docdir.esg-gmbh.de/annotation/release"
+
+annotation.meta.content &= release
+
+release = element release:hash { xsd:string { pattern = "[a-f0-9]{64}" } }?

@@ -1,0 +1,38 @@
+@startuml
+hide circle
+hide empty members
+
+entity Fragment {
+  urn
+  --
+  uri
+  alias
+}
+
+Fragment -left-o{ Fragment
+
+entity Content
+
+entity Annotations {
+  author
+  date
+}
+
+Content -right[hidden]- Annotations
+Fragment - (Content, Annotations) : has-a
+
+entity Item {
+  content : styled text (xhtml subset)
+  meta
+  * type : Requirement, Information
+  * priority : Mandatory, Nice-To-Have
+  * links : to Fragment (URN)
+}
+
+entity Figure
+
+Item -right[hidden]- Figure
+Content -down- (Item, Figure) : one-of
+
+@enduml
+

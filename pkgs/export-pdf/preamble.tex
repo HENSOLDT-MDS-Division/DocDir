@@ -1,0 +1,179 @@
+% layout setup
+
+\enableregime[utf]
+
+\definepapersize[main][A4]
+\definepapersize[extra][A3,landscape]
+
+\definelayout[land][
+  width=340mm,
+  height=280mm
+]
+%\showframe
+%\showgrid
+
+\setupcolors	[state=start, system=rgb]
+%\definecolor	[darkGray]	[r=.10, g=.10, b=.10]
+\definecolor[bgDark][r=.85,g=.85,b=.85]
+\definecolor[textMuted][middlegray]
+\definecolor[generatedLink][darkgray]
+\definecolor[ddBlueWatermark][x=bfdff3]
+\definetextbackground[bgDark][
+  location=text,
+  background=color,
+  backgroundcolor=bgDark,
+  frame=off]
+
+% Setup verbatim
+\definetextbackground[verbatim]
+[background=color,
+backgroundcolor=bgDark,
+backgroundoffset=0.1cm,
+offset=0cm,
+topoffset=0.1cm,
+bottomoffset=0.1cm,
+frame=off,
+framecolor=black,
+location=paragraph,
+color=black]
+\setuptyping[typing][margin=0cm,bodyfont=9pt,
+before={\switchtobodyfont[9pt]\tt\starttextbackground[verbatim]},
+after={\stoptextbackground}]
+\setupalign[hyphenated,hz,justified,hanging,tolerant,stretch]
+\setbreakpoints[compound]
+\definebreakpoint [compound] [_] [nleft=3,nright=3,type=1]
+
+\setupdelimitedtext[blockquote][style=\slx,before={\setupinterlinespace[line=2.4ex]}]
+
+\definelayer[watermarkPage]
+            [repeat=no,
+             width=\paperwidth,
+             height=\paperheight]
+
+\definelayer[watermarkInternalUse]
+            [repeat=no,
+             width=\paperwidth,
+             height=\paperheight]
+
+\startsetups watermarkInternal
+\setlayerframed[watermarkInternalUse]
+            [preset=middletop,voffset=12pt]
+            [frame=off,foregroundcolor=red]
+            {\scale[sx=1.5,sy=1.5]{\rotate[rotation=0]{For internal use only}}}
+\stopsetups
+
+\setupheadertexts[\directsetup{headertext}]
+
+\setupfootertexts[\directsetup{footertext}]
+
+\setupmargindata[inleft,inright][stack=yes,level=low]
+
+\setupinteraction[state=start,color=,contrastcolor=,style=normal]
+\enabledirectives[references.bookmarks.preroll]
+
+\definedescription[definitionListItem][alternative=hanging,
+    headstyle=bold, style=normal,margin=1cm,width=broad]
+
+\def\mkDDRef#1{\cldcontext{string.gsub("#1", ":", "_")}}
+\def\gotoDDRef#1#2{\goto{#1}[\mkDDRef{#2}]}
+\def\defDDRef#1#2{\reference[\mkDDRef{#2}]{#1}}
+
+\definelist[fig]
+\setupcaptions[figure][location={top,middle},suffix={:},width=\textwidth,align=middle]
+\definecombinedlist[figures]
+\setupcombinedlist[figures][list={fig},alternative=c]
+
+%% Attach non-numbered captions to tables.
+\setupcaptions[table][location=top,align=flushleft,inbetween={\blank[1.5pt]}]
+\setupfloat[table][default={here,split,nonumber}]
+\setupxtable[frame=on,option=stretch,split=repeat,header=repeat,footer=repeat]
+
+%% Override minimum free lines (of text) before table.
+%%
+%% We override the minimum number of "free" lines necessary for table
+%% splitting to occur (as opposed to pushing the float to the next
+%% page.)
+%%
+%% We tried using e.g. 'splitoffset=66pt' in \setupxtable instead, but
+%% that results in ballooning memory usage (and a crash) in the case
+%% of large documents.
+%%
+%% dd:urn:uuid:aeb1c0fe-7b66-4a6b-9164-dd41c183f8e2?rel=implement
+\newcount\ddTsplitMinimumFreeLines
+\ddTsplitMinimumFreeLines=6
+
+\appendtoks
+  \let\tsplitminimumfreelines\ddTsplitMinimumFreeLines
+\to \everyresettsplit
+%% End of table "free lines" handling.
+
+%% Override caption "outputter" with a conditional version.
+%%
+%% ConTeXt's split float handler does not seem to provide a way of
+%% limiting caption output to the first split, so we override its
+%% mechanism with a version which limits the number of impressions.
+\newcount\ddFloatCaptionCounter
+
+\def\ddResetFloatCaptionCounter
+  {\global\ddFloatCaptionCounter=0}
+
+\unprotect
+
+\def\ddMaybeFloatCaption
+  {\ifnum\ddFloatCaptionCounter<\plustwo % Why two?
+    \ddOrig_strc_floats_make_complete_caption
+   \fi
+   \global\advance\ddFloatCaptionCounter\plusone}
+
+\let\ddOrig_strc_floats_make_complete_caption\strc_floats_make_complete_caption
+
+\def\strc_floats_make_complete_caption
+  {\ifinsidesplitfloat
+     \ddMaybeFloatCaption
+   \else
+     \ddOrig_strc_floats_make_complete_caption
+   \fi}
+
+\protect
+%% End of caption handling.
+
+\definelist[tbl]
+\definecombinedlist[tables]
+\setupcombinedlist[tables][list={tbl},alternative=c]
+
+\definepagebreak[newpagebreak][yes]
+
+\setupcombinedlist[content][list={part}]
+\definecombinedlist[summary][section]
+\setupcombinedlist[summary][criterium=part,list={section,subsection,subsubsection},alternative=c]
+\placebookmarks [part,section,subsection,subsubsection, subsubsubsection, subsubsubsubsection, subsubsubsubsubsection, subsubsubsubsubsubsection, subsubsubsubsubsubsubsection] [force=yes]
+\definestructurelevels [default] [section,subsection,subsubsection, subsubsubsection, subsubsubsubsection, subsubsubsubsubsection, subsubsubsubsubsubsection, subsubsubsubsubsubsubsection]
+\setuphead [part] [number=no,before={\setupinterlinespace[line=12pt]}]
+\setuplist [part] [style=bold,headnumber=no,alternative=c]
+\setuphead [section] [style={\bf\switchtobodyfont[16pt]},sectionsegments=section,page=newpagebreak,ownnumber=yes]
+\setuphead [subsection] [style={\bf\switchtobodyfont[14pt]},sectionsegments=section:subsection,before={\blank[2*big,preference]},ownnumber=yes]
+\setuplist [subsection] [margin=3mm]
+\setuphead [subsubsection] [style={\bf\switchtobodyfont[13pt]},sectionsegments=section:subsubsection,before={\blank[2*big,preference]},ownnumber=yes]
+\setuplist [subsubsection] [margin=6mm]
+\setuphead [subsubsubsection] [style=\bf,sectionsegments=section:subsubsubsection,before={\blank[2*big,preference]},ownnumber=yes]
+\setuplist [subsubsubsection] [margin=9mm]
+\setuphead [subsubsubsubsection] [style=\bf,sectionsegments=section:subsubsubsubsection,before={\blank[2*big,preference]},ownnumber=yes]
+\setuphead [subsubsubsubsubsection] [style=\bf,sectionsegments=section:subsubsubsubsubsection,before={\blank[2*big,preference]},ownnumber=yes]
+\setuphead [subsubsubsubsubsubsection] [style=\bf,sectionsegments=section:subsubsubsubsubsubsection,before={\blank[2*big,preference]},ownnumber=yes]
+\setuphead [subsubsubsubsubsubsubsection] [style=\bf,sectionsegments=section:subsubsubsubsubsubsubsection,before={\blank[2*big,preference]},ownnumber=yes]
+\setuphead[title][style=\bf,page=no]
+
+\defineregister[identifier][
+  criterium=part,
+  textstyle=small,
+  n=3,
+]
+
+\def\myvspace[#1]{%
+  \definevspace[#1][#1]%
+  \vspace[#1]%
+}
+
+\input docdir
+\input figures
+\ReadFile{setup_dddefault}

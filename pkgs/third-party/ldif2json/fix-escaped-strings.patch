@@ -1,0 +1,11 @@
+--- a/ldif2json	1970-01-01 01:00:01.000000000 +0100
++++ b/ldif2json	2020-02-13 13:51:39.096358119 +0100
+@@ -6,6 +6,8 @@
+ # Copyright (c) 2017 Christopher Harrison
+ 
+ function json_string(str) {
++  # Convert backslashes to double-backslashes
++  str = gensub("\\\\", "\\\\\\\\", "g", str)
+   # Convert a string into an escaped JSON string, with enclosing quotes
+   return "\"" gensub(/"/, "\\\\\"", "g", str) "\""
+ }

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euxo pipefail
+
+mkdir -p "$2/nix-support"
+
+saxonb -w2 "$1" hierarchy.xslt > "$2/hierarchy.xml"
+
+xml2json < "$2/hierarchy.xml" \
+| jq --compact-output --from-file cleanupXml.jq > "$2/hierarchy.json"
+
+tidy -quiet < index.html > "$2/index.html"
+echo "doc metric $2" >> "$2/nix-support/hydra-build-products"
+cp ./*.js "$2"
+
+jq --raw-output --from-file hierarchy-metric.jq \
+  "$2/hierarchy.json" >> "$2/nix-support/hydra-metrics"

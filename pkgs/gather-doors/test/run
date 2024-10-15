@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -eu
+
+cd "$( dirname "$0" )"
+
+USER="$1"
+PASSWORD="$2"
+DXL=$(pwd)/../export.dxl
+FILTER=$(pwd)/../doors.jq
+export DXL
+export FILTER
+xvfb-run -d ../gather-doors "$USER" <(echo "$PASSWORD") "$(pwd)"/modules.csv

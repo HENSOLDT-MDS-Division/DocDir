@@ -1,0 +1,5 @@
+namespace fb = "http://docdir.esg-gmbh.de/annotation/foobar"
+
+annotation.meta.content &= foobar
+
+foobar = element fb:ans { text }?

@@ -1,0 +1,1 @@
+<table><caption>Abbreviations</caption><thead><tr><th>An abbreviation</th><th>The term</th></tr></thead><tbody data-dd-placeholder="abbreviation-rows"/></table>

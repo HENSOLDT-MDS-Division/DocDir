@@ -1,0 +1,10 @@
+<table>
+<caption>Caption ABC</caption>
+<thead>
+ <tr>
+  <th>H1</th>
+  <th>H2</th>
+ </tr>
+</thead>
+<tbody><tr data-dd-placeholder="subfragments" /></tbody>
+</table>

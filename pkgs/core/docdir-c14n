@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+LIB=${DOCDIR_CORE:-./lib}
+source "$LIB/docdir-error.bash"
+source "$LIB/docdir.bash"
+
+function help_() {
+  cat >&2 <<EOF
+c14n
+        Transform an xml input into Canonical form.
+EOF
+}
+
+case "${1:-}" in
+  -h|--help)
+    help_
+    exit
+    ;;
+esac
+
+test "$#" -eq 0
+
+docdir-c14n

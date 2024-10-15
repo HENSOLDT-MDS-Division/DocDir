@@ -1,0 +1,4 @@
+#!/bin/sh -eux
+
+lua grep2dd.lua < test.in > test.out
+diff test.out test.fixture

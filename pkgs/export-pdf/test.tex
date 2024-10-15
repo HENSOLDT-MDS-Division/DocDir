@@ -1,0 +1,334 @@
+\input preamble
+
+\usemodule[ipsum]
+
+\starttext
+
+% collection cover sheet
+\ddCollectionCover{Test Collection}
+
+\startpart[
+  title={DocDir - Working Dir},
+  reference={\mkDDRef{urn:uuid:1bb5fe89-2eae-4499-a2a7-235e3ee983f9}}
+][
+  company={esg},
+  project={Hello},
+  dd_name={urn:uuid:1bb5fe89-2eae-4499-a2a7-235e3ee983f9},
+  dd_hash={SHA256...},
+  doc_number=ABC-0000-123,
+  doc_issue=V01.00,
+  doc_date=2022-02-12,
+  doc_approval_nr=ABC1234
+]
+\setup[dd_default]
+\setuppapersize[main]
+% setup is done per article and customizations need to apply after each setup
+\ReadFile{custom}
+\ddTitlePage
+\ddHeader
+\ddFooter
+\page
+
+\ddHeaderSection
+\ddFooterSection
+
+\ddTOC
+\page
+\ddLOT
+\ddLOF
+\page
+\ddROI
+
+\ddStartSection[
+  identifier={SysRD-0000-1234}
+  idx={1}
+  urn={urn:uuid:1},
+  alias={S},
+  title={Section},
+  prelim=yes,
+  ltmargin={Left 1}]
+
+\ddStartSection[
+  identifier={SysRD-0000-1235}
+  idx={1}
+  urn={urn:uuid:2},
+  alias={S/S1},
+  title={Subsection1},
+  lbmargin={\bf Left 2}]
+
+\ddItem[item][urn={urn:uuid:x}, alias={S/S1/1}, ltmargin={\bf Left 2.1}, rtmargin={Item x}]
+\ddMargin[item]
+\ddAnchor[item]
+This is a fancy paragraph.
+\blank[halfline]
+
+\ddItem[item][urn={urn:uuid:3}, alias={S/S1/2}, ltmargin={}, rtmargin={Item 3}]
+\ddMargin[item]
+\ddAnchor[item]
+\ipsum[
+  alternative=paragraph,
+  n=3,
+  after=\blank,
+  language=la
+]
+
+\ipsum[
+  alternative=paragraph,
+  n=3,
+  before=\blank,
+  after=\blank,
+  language=la
+]
+
+\ipsum[
+  alternative=paragraph,
+  n=3,
+  before=\blank,
+  after=\blank,
+  language=la
+]
+
+\ipsum[
+  alternative=lines,
+  before=\startitemize,
+  after=\stopitemize,
+  left=\startitem,
+  right=\stopitem,
+  language=la]
+
+Items in a list need the anchors to be inside the item.
+
+\startitemize[1][righttext=)]%
+\ddItem[li][urn={urn:uuid:f5},alias={S/S1/I1},identifier={SW\_FSBL},ltmargin={SW\_FSBL},lbmargin={},rtmargin={},rbmargin={}]%
+\item{\ddMargin[li]\ddAnchor[li]}%
+{First Stage Boot Loader}
+\ddItem[li][urn={urn:uuid:e9},alias={S/S1/I2},identifier={SW\_BOOT},ltmargin={SW\_BOOT},lbmargin={},rtmargin={},rbmargin={}]%
+\item{\ddMargin[li]\ddAnchor[li]}%
+{Second Stage Boot Loader this is a very long long long long line with hopefully an linebreak to test the anchor position.}
+\ddItem[li][urn={urn:uuid:3f},alias={S/S1/I3},ltmargin={SW\_MAINT},lbmargin={},rtmargin={},rbmargin={}]%
+\item{\ddMargin[li]\ddAnchor[li]}%
+{Maintenance}
+\item{Ref alignment}
+\stopitemize
+
+Here is a \gotoDDRef{link}{urn:uuid:x} in \in[urn_uuid_x] inside a sentence.
+\blank[big]
+
+\ddStopSection
+
+\ddStartSection[
+  identifier={}
+  idx={2}
+  urn={urn:uuid:4},
+  alias={S/S2},
+  title={Subsection2 with percent sign \%},
+  ltmargin={Left 4}]
+
+\ddItem[table][urn={urn:uuid:5}, alias={S/S2/1}, rtmargin={Item 5}]
+\ddMargin[table]
+\ddAnchor[table]
+\incrementcounter[tblC]%
+\writetolist[tbl]{}{{Table \rawcountervalue[tblC]:} Caption}%
+{\bf Table \rawcountervalue[tblC]:} Caption
+\blank[small,samepage]
+\startxtable
+\startxtablehead[head]
+\startxrow
+\startxcell {\bold {\startasciimode{H1}\stopasciimode}} \stopxcell
+\startxcell {\bold {\startasciimode{H2}\stopasciimode}} \stopxcell
+
+\stopxrow
+
+\stopxtablehead
+\startxtablenext[next]
+\startxrow
+\startxcell {\bold {\startasciimode{H1}\stopasciimode}} \stopxcell
+\startxcell {\bold {\startasciimode{H2}\stopasciimode}} \stopxcell
+
+\stopxrow
+
+\stopxtablenext
+\startxtablebody[body]
+\startxrow
+\startxcell
+{\startasciimode{D1}\stopasciimode}
+\stopxcell
+\startxcell
+{\startasciimode{D2}\stopasciimode}
+\stopxcell
+
+\stopxrow
+
+\stopxtablebody
+
+\stopxtable
+
+\ddStopSection%Subsection2
+
+\ddStartSection[
+  identifier={}
+  idx={3}
+  urn={urn:uuid:6},
+  alias={S/S3},
+  title={Subsection3},
+  lbmargin={Left 6}]
+
+\ddItem[table][urn={urn:uuid:7}, alias={S/S3/1}, rtmargin={Item 7}]
+\ddMargin[table]
+\ddAnchor[table]
+\startxtable
+\ddItem[thead][urn={urn:uuid:7h}, alias={S/S3/1/h}, rtmargin={Item 7h}]
+\startxtablehead[head]
+\ddItem[tr][urn={urn:uuid:7hr}, alias={S/S3/1/h/r}, rtmargin={Item 7hr}]
+\startxrow
+
+\ddItem[td][urn={urn:uuid:7hr1}, alias={S/S3/1/h/r/1}, rtmargin={Item 7hr1}]
+\startxcell {\bold {\startasciimode{H1}\stopasciimode}} \stopxcell
+\ddItem[td][urn={urn:uuid:7hr2}, alias={S/S3/1/h/r/2}, rtmargin={Item 7hr2}]
+\startxcell {\bold {\startasciimode{H2}\stopasciimode}} \stopxcell
+
+\stopxrow
+
+\stopxtablehead
+\startxtablenext[next]
+\startxrow
+\startxcell {\bold {\startasciimode{H1}\stopasciimode}} \stopxcell
+\startxcell {\bold {\startasciimode{H2}\stopasciimode}} \stopxcell
+
+\stopxrow
+
+\stopxtablenext
+\ddItem[tbody][urn={urn:uuid:7b}, alias={S/S3/1/b}, rtmargin={Item 7b}]
+\startxtablebody[body]
+\ddItem[tr][urn={urn:uuid:7br}, alias={S/S3/1/b/r}, rtmargin={Item 7br}]
+\startxrow
+\ddItem[td][urn={urn:uuid:7br1}, alias={S/S3/1/b/r/1}, rtmargin={Item 7br1}]
+\startxcell%
+\ddMargin[tr]
+\ddAnchor[tr]
+\ddAnchor[td]
+{\startasciimode{D1\blank[halfline]D1n}\stopasciimode}
+\stopxcell
+\ddItem[td][urn={urn:uuid:7br2}, alias={S/S3/1/b/r/2}, rtmargin={Item 7br2}]
+\startxcell%
+\ddAnchor[td]
+{\startasciimode{D2}\stopasciimode}
+\stopxcell
+
+\stopxrow
+
+\stopxtablebody
+
+\stopxtable
+
+\page
+
+\ddStopSection%Subsection3
+
+\ddStartSection[
+  identifier={}
+  idx={4}
+  urn={urn:uuid:8},
+  alias={S/S4},
+  title={Subsection4},
+  ltmargin={Left 8}]
+
+A link to a table cell like \gotoDDRef{D2}{urn:uuid:7br2} does not work, but to a table (\in[\mkDDRef{urn:uuid:5}]) because the anchor is set outside of xtable.
+
+A href with special characters \goto{Hyperlink}[url(http://esg-gmbh.de/ab\%20ef\#frag)].
+
+These are escaped chars: \# \$ \% \& {\textbackslash} {\textasciicircum} \_ \{ \} \| {\textasciitilde} end.
+
+An implicit/auo-label link: \startcolor[darkgray]\gotoDDRef{{{ABC}{EF}}}{urn:uuid:5}\stopcolor
+
+Here is a long sentence that tests composed word breaking when the second part (ABCD-0000-123456789-12334) is a number.
+
+\ddStopSection%Subsection4
+
+\ddStartSection[
+  identifier={}
+  idx={5}
+  urn={urn:uuid:9},
+  alias={S/S5},
+  title={Subsection5},
+  lbmargin={Left 9}]
+
+\ddItem[figure][urn={urn:uuid:10}, alias={S/S5/1}, ltmargin={lt}, lbmargin={lb}, rtmargin={Item 10}]
+\writetolist[fig]{}{{\labeltext{dd_figure} 1:} Fig Caption 1}\ddAnchor[figure]
+\placefigure[force]{\ddMargin[figure] Fig Caption 1}{%
+\ddItem[img][urn={urn:uuid:11}, alias={S/S5/1/2}, ltmargin={lt}, lbmargin={lb}, rtmargin={Img 11}]
+\ddMargin[img]\ddAnchor[img]~~\blank[none,samepage]
+\framed[frame=off,width=\textwidth]{%
+  \externalfigure[memstream:///docdir][maxwidth=\textwidth,maxheight=0.8\textheight]
+}\setcounter[figure][0]}
+
+% BUG: if context has a table with an empty body, nested figures fail to compile
+% WORKAROUND: put an empty row into the body
+\startplacetable[]\ddResetFloatCaptionCounter%
+\startxtable\startxtablehead
+\startxrow[]\startxcell[]\ddMargin[table]\ddAnchor[table]{BUG: Empty Body}\stopxcell
+\stopxrow
+\stopxtablehead
+\startxtablebody
+% this empty row is needed to not crash on an nested figure
+\startxrow[]\stopxrow
+\stopxtablebody
+\stopxtable\stopplacetable
+\blank[big]
+
+\ddItem[figure][urn={urn:uuid:12}, alias={S/S5/2}, ltmargin={lt}, lbmargin={lb}, rtmargin={Fig 12}]
+\writetolist[fig]{}{{\labeltext{dd_figure} 2:} Fig Caption 2}\ddAnchor[figure]
+\placefigure[force]{\ddMargin[figure] Fig Caption 2}{%
+\ddItem[img][urn={urn:uuid:13}, alias={S/S5/2/1}, ltmargin={lt}, lbmargin={lb}, rtmargin={Img 12-1}]
+\ddMargin[img]\ddAnchor[img]~~\blank[none,samepage]
+\framed[frame=off,width=\textwidth]{%
+  \externalfigure[memstream:///docdir][maxwidth=\textwidth,maxheight=0.8\textheight]
+}%
+\ddItem[figure][urn={urn:uuid:14}, alias={S/S5/2/2}, ltmargin={lt}, lbmargin={lb}, rtmargin={Fig 12-2}]
+\writetolist[fig]{}{{\labeltext{dd_figure} 3:} Fig Caption 3}\ddAnchor[figure]
+\placefigure[force]{\ddMargin[figure] Fig Caption 3}{%
+\ddItem[img][urn={urn:uuid:15}, alias={S/S5/2/2/1}, ltmargin={lt}, lbmargin={lb}, rtmargin={Img 12-2-1}]
+\ddMargin[img]\ddAnchor[img]~~\blank[none,samepage]
+\framed[frame=off,width=\textwidth]{%
+  \externalfigure[memstream:///docdir][maxwidth=\textwidth,maxheight=0.8\textheight]
+}\setcounter[figure][2]}
+\ddItem[img][urn={urn:uuid:96}, alias={S/S5/2/93/3}, ltmargin={lt}, lbmargin={lb}, rtmargin={Img 12-3}]
+\ddMargin[img]\ddAnchor[img]~~\blank[none,samepage]
+\framed[frame=off,width=\textwidth]{%
+  \externalfigure[memstream:///docdir][maxwidth=\textwidth,maxheight=0.8\textheight]
+}%
+\setcounter[figure][1]
+}
+
+\ddStopSection%Section
+
+\ddStopPart
+
+\startpart[
+  title={2nd Document},
+  reference={\mkDDRef{urn:uuid:...}}
+][
+  %company={esg}
+  dd_name={urn:uuid:...},
+  dd_hash={SHA256...}
+]
+\setuppapersize[main]
+\ddTitlePage
+\ddHeader
+\ddFooter
+\page
+
+\ddHeaderSection
+\ddFooterSection
+
+\ddSignaturePage{
+  \ddSignatureRow{}{Sign Role 1}{ESG}{Max Mustermann}
+  \ddSignatureRow{Checked}{}{}{}
+}
+
+\ddTOC
+\ddLOT
+\ddLOF
+
+\ddStopPart
+\stoptext

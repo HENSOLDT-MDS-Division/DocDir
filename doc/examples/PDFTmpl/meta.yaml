@@ -1,0 +1,12 @@
+kdm:author: Jane Doe
+kdm:date: 2020-06-30
+kdm:issue: 00.01
+kdm:number: DxXYZ-RE-004
+kdm:project: DxXYZ
+kdm:approvalNr: ABC-123
+kdm:signature:
+  - kdm:role: Sign Role 1
+    kdm:org: ESG
+    kdm:name: Max Mustermann
+  - kdm:activity: Checked
+classification: company-internal

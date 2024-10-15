@@ -1,0 +1,115 @@
+{
+    "$schema": "http://json-schema.org/draft-06/schema#",
+    "type": "array",
+    "items": {
+        "$ref": "#/definitions/Item"
+    },
+    "definitions": {
+        "Item": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "title": "Name",
+                    "description": "DocDir name",
+                    "$ref": "#/definitions/Urn",
+                    "defaultSnippets": [
+                        {
+                            "label": "UUID",
+                            "description": "Create a urn:uuid",
+                            "body": "urn:uuid:$UUID"
+                        }
+                    ]
+                },
+                "alias": {
+                    "title": "Alias",
+                    "description": "Used as the DocDir alias",
+                    "type": "string",
+                    "defaultSnippets": [
+                        {
+                            "label": "Alias",
+                            "description": "Alias Dummy",
+                            "body": "${1:A1}"
+                        }
+                    ]
+                },
+                "title": {
+                    "title": "Title",
+                    "description": "Used as the text in renderer.",
+                    "type": "string",
+                    "defaultSnippets": [
+                        {
+                            "label": "Title",
+                            "description": "Title Dummy",
+                            "body": "${1:Artifact}"
+                        }
+                    ]
+                },
+                "type": {
+                    "$ref": "#/definitions/Type"
+                },
+                "status": {
+                    "$ref": "#/definitions/Status"
+                },
+                "location": {
+                    "title": "Locations",
+                    "description": "Specifies where this item is stored.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "title": "External link pointing to a resource",
+                        "type": "string",
+                        "format": "uri"
+                    }
+                },
+                "definedBy": {
+                    "title": "Defined By",
+                    "description": "Assign this configuration-item to be defined by the artifacts listed here.",
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/definitions/Urn"
+                    }
+                },
+                "contain": {
+                    "title": "Contain",
+                    "description": "Assign which configuration-items are part of this item.",
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/definitions/Urn"
+                    }
+                }
+            },
+            "required": [
+                "type",
+                "name",
+                "alias",
+                "title",
+                "status"
+            ],
+            "title": "Item"
+        },
+        "Urn": {
+            "title": "URN",
+            "description": "A DocDir name",
+            "type": "string",
+            "pattern": "urn:.*"
+        },
+        "Type": {
+            "title": "Type",
+            "type": "string",
+            "enum": [
+                "artifact",
+                "configuration-item"
+            ]
+        },
+        "Status": {
+            "title": "Status",
+            "type": "string",
+            "enum": [
+                "draft",
+                "released"
+            ]
+        }
+    }
+}

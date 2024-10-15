@@ -1,0 +1,13 @@
+diff --git a/src/parser.c b/src/parser.c
+index fd06611..492c550 100644
+--- a/src/parser.c
++++ b/src/parser.c
+@@ -260,7 +260,7 @@ static Bool CanPrune( TidyDocImpl* doc, Node *element )
+     if ( element->tag == NULL )
+         return no;
+ 
+-    if ( element->tag->model & CM_BLOCK && element->attributes != NULL )
++    if ( element->tag->model & (CM_BLOCK|CM_ROWGRP) && element->attributes != NULL )
+         return no;
+ 
+     if ( nodeIsA(element) && element->attributes != NULL )

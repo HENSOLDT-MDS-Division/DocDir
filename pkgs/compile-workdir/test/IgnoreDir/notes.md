@@ -1,0 +1,1 @@
+This is a note that shall be ignored by docdir.

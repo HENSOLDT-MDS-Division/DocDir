@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -e
+set -o nounset
+
+RES="$(mktemp -d)"
+cd "$RES"
+
+function printErr {
+  cat err 1>&2
+  echo "error: $(base64 -w0 err)"
+}
+
+NETRC_OPT=()
+if [ -f "${NETRC:-$HOME/.netrc}" ]; then
+  NETRC_OPT+=( "--netrc-file" "${NETRC:-$HOME/.netrc}" )
+fi
+
+function fetch {
+  if curl --fail --retry 3 "${NETRC_OPT[@]}" --user-agent "curl docdir" --output noname \
+    --silent --location \
+    --write-out "http_code: %{http_code}\ncontent_type: %{content_type}\n%{stderr}%{url_effective}\n%{content_type}\n" \
+    "$1" 2> err
+  then
+    # TODO: THis downloader is extended to support more than images
+    # we need to have a better check if the download was successful
+    # e.g. check url_effective against the original url and consider check of http_code
+    local TYPE
+    TYPE=$(file -b --mime-type noname)
+    case "$TYPE" in
+    image/*|application/pdf)
+      nix-prefetch-url --print-path --type sha256 "file://$(pwd)/noname" > fetched 2> err
+      local FETCHED=($(<fetched))
+      echo "file: ${FETCHED[1]}"
+      echo "sha256: ${FETCHED[0]}"
+      ;;
+    text/plain|application/csv)
+      if [[ "$(file -b --mime-encoding noname)" =~ .*ascii|utf-8 ]]; then
+        nix-prefetch-url --print-path --type sha256 "file://$(pwd)/noname" > fetched 2> err
+        local FETCHED=($(<fetched))
+        echo "file: ${FETCHED[1]}"
+        echo "sha256: ${FETCHED[0]}"
+      else
+        echo "Not UTF-8 encoded text file." >> err
+        printErr
+      fi
+      ;;
+    text/html)
+      pandoc --to plain --from html noname >> err
+      printErr
+      ;;
+    *)
+      echo "$TYPE" >> err
+      printErr
+      ;;
+    esac
+  else
+    echo "$?" >> err
+    printErr
+  fi
+}
+
+function main {
+  jq -c '.[]' \
+  | while read -r LINE; do
+      local url
+      url=$(jq -n -r --argjson in "$LINE" '$in.url')
+      echo "$url" >&2
+      fetch "$url" \
+      | yaml2json \
+      | jq --argjson "in" "$LINE" '$in + .'
+    done
+}
+
+main | jq -s '.'
+
+# cleanup
+rm -rf "$RES"

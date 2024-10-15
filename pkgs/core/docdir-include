@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+LIB=${DOCDIR_CORE:-./lib}
+source "$LIB/docdir-error.bash"
+source "$LIB/docdir.bash"
+
+function help_() {
+  cat<<EOF
+include <file> ...
+        Generates an XML include tags of the input <file>.
+EOF
+}
+
+docdir-include "$@"

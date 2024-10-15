@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -eu
+set -o pipefail
+
+LIB=${DOCDIR_CORE:-./lib}
+source "$LIB/docdir-error.bash"
+source "$LIB/docdir.bash"
+
+function help_() {
+  cat<<EOF
+name <file>
+        return the name of the DocDir artefact (item, fragment, or subfragment)
+EOF
+}
+
+if [ -f "${1:-}" ]; then
+  docdir-name "$1"
+else
+  help_
+  exit 1
+fi
