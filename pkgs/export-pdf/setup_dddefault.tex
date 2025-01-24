@@ -2,7 +2,7 @@
 
 \startsetups[dd_default]
 
-  \definefontfamily[dd_default][sans][arialnarrow]
+  \definefontfamily[dd_default][sans][dejavusanscondensed]
   \definefontfamily[dd_default][mono][DejaVu]
 
   \setupbodyfont[dd_default,11pt]
@@ -190,9 +190,9 @@
     \blank[2cm]
     \startframed[frame=off,align=flushleft,width=\textwidth,height=.7\textheight,loffset=-1mm]
       {\tfc%
-      \framed[frame=off,width=.35\textwidth,align=flushleft,height=2\lineheight,loffset=-1mm]%
-        {\labeltext{dd_title}: }%
-      \framed[frame=off,width=.6\textwidth,align=flushleft,height=2\lineheight,loffset=-1mm]%
+      \framed[frame=off,width=.4\textwidth,align=flushleft,height=2\lineheight,loffset=-1mm]%
+        {\unhyphenated\labeltext{dd_title}: }%
+      \framed[frame=off,width=.55\textwidth,align=flushleft,height=2\lineheight,loffset=-1mm]%
         {\unhyphenated\namedstructurevariable{part}{title}}%
       }
       \vfill

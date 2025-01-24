@@ -27,7 +27,7 @@ let
     '') files)}
   '';
 
-  OSFONTDIR = "${artwork}/fonts:${dejavu_fonts}/share/fonts/truetype";
+  OSFONTDIR = "${dejavu_fonts}/share/fonts/truetype";
 
   self = stdenvNoCC.mkDerivation {
     name = "docdir-export-pdf";
